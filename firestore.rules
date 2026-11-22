@@ -1,0 +1,39 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function isAdmin() {
+      return request.auth != null && request.auth.uid == 'Fdepl4nvK8c3RRtWMYxZ9zOocgF2';
+    }
+    function perfil() {
+      return get(/databases/$(database)/documents/usuarios/$(request.auth.uid)).data;
+    }
+    // Operador activo con acceso a ESA finca
+    function enFinca(fid) {
+      return request.auth != null
+        && exists(/databases/$(database)/documents/usuarios/$(request.auth.uid))
+        && perfil().activo == true
+        && fid in perfil().fincas;
+    }
+
+    match /usuarios/{uid} {
+      allow read: if isAdmin() || (request.auth != null && request.auth.uid == uid);
+      allow write: if isAdmin();
+    }
+
+    match /fincas/{fid} {
+      allow read: if isAdmin() || enFinca(fid);
+      allow write: if isAdmin();
+
+      match /{col}/{docId} {
+        allow read: if (isAdmin() || enFinca(fid))
+          && col in ['lotesGanado','avancesGanado','cultivos','labores','maquinaria','mantenimientos','inventario','finanzas'];
+        allow create: if (isAdmin() || enFinca(fid))
+          && col in ['lotesGanado','avancesGanado','cultivos','labores','maquinaria','mantenimientos','inventario','finanzas']
+          && request.resource.data.creadoPor == request.auth.uid;
+        allow update, delete: if isAdmin()
+          && col in ['lotesGanado','avancesGanado','cultivos','labores','maquinaria','mantenimientos','inventario','finanzas'];
+      }
+    }
+  }
+}

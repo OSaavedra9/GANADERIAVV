@@ -2,71 +2,78 @@
 <html lang="es">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#14532d"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="AgroManager"><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-180.png">
 <title>AgroManager</title>
 <script src="https://cdn.tailwindcss.com/3.4.17"></script>
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1"></script>
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-<style>.on{background:#16a34a}</style>
+<style>.on{background:#16a34a}input,select,textarea{font-size:16px!important}</style>
 </head>
 <body class="bg-gray-100 text-gray-800 min-h-screen">
 
 <!-- LOGIN -->
 <div id="login" class="min-h-screen flex items-center justify-center p-4">
-<form id="lForm" class="bg-white rounded-2xl shadow-lg p-8 w-full max-w-sm space-y-4">
-<div class="text-center"><i class="fa-solid fa-tractor text-4xl text-green-700"></i>
-<h1 class="text-2xl font-bold mt-2">AgroManager</h1><p class="text-sm text-gray-500">Ingresa con tu cuenta autorizada</p></div>
-<input id="lMail" type="email" required autocomplete="username" placeholder="Correo" class="w-full border rounded-lg p-2.5 text-sm">
-<input id="lPass" type="password" required autocomplete="current-password" placeholder="Contraseña" class="w-full border rounded-lg p-2.5 text-sm">
-<p id="lErr" class="text-sm text-red-600 min-h-[1.25rem]"></p>
-<button id="lBtn" class="w-full bg-green-700 hover:bg-green-800 text-white font-semibold rounded-lg p-2.5">Entrar</button>
-<button type="button" id="lReset" class="w-full text-xs text-gray-500 underline">Olvidé mi contraseña</button>
-</form>
+  <form id="lForm" class="bg-white rounded-2xl shadow-lg p-8 w-full max-w-sm space-y-4">
+    <div class="text-center"><i class="fa-solid fa-tractor text-4xl text-green-700"></i>
+      <h1 class="text-2xl font-bold mt-2">AgroManager</h1><p class="text-sm text-gray-500">Ingresa con tu cuenta autorizada</p></div>
+    <input id="lMail" type="email" required autocomplete="username" placeholder="Correo" class="w-full border rounded-lg p-2.5 text-sm">
+    <input id="lPass" type="password" required autocomplete="current-password" placeholder="Contraseña" class="w-full border rounded-lg p-2.5 text-sm">
+    <p id="lErr" class="text-sm text-red-600 min-h-[1.25rem]"></p>
+    <button id="lBtn" class="w-full bg-green-700 hover:bg-green-800 text-white font-semibold rounded-lg p-2.5">Entrar</button>
+    <button type="button" id="lReset" class="w-full text-xs text-gray-500 underline">Olvidé mi contraseña</button>
+  </form>
 </div>
+
+<!-- SELECCIÓN DE FINCA -->
+<div id="fincas" class="hidden min-h-screen flex items-center justify-center p-4"><div class="bg-white rounded-2xl shadow-lg p-6 w-full max-w-md space-y-4">
+<div class="flex justify-between items-start"><div><h1 class="text-xl font-bold">Selecciona tu finca</h1><p id="fHi" class="text-xs text-gray-500"></p></div><button id="fOut" class="text-xs underline text-gray-500">Salir</button></div>
+<div id="fList" class="space-y-2"></div>
+<form id="fForm" class="hidden flex gap-2 pt-3 border-t"><input id="fName" required maxlength="80" placeholder="Nombre de la nueva finca" class="flex-1 border rounded-lg p-2 text-sm"><button class="bg-green-700 text-white rounded-lg px-3 text-sm font-semibold">Crear</button></form>
+</div></div>
 
 <!-- APP -->
 <div id="app" class="hidden md:flex min-h-screen">
-<div class="md:hidden bg-green-900 text-white p-3 flex justify-between items-center">
-<b><i class="fa-solid fa-tractor mr-2"></i>AgroManager</b>
-<button id="burger" class="text-xl"><i class="fa-solid fa-bars"></i></button>
-</div>
-<aside id="side" class="hidden md:flex md:w-60 shrink-0 bg-green-900 text-white flex-col justify-between md:min-h-screen">
-<div>
-<div class="p-5 border-b border-green-800"><b class="text-lg">AgroManager</b><p class="text-xs text-green-300">Ganadería y cultivo</p></div>
-<nav id="nav" class="p-3 space-y-1 text-sm"></nav>
-</div>
-<div class="p-4 border-t border-green-800 text-xs">
-<p id="who" class="font-semibold truncate"></p><p id="role" class="text-green-300 mb-2"></p>
-<button id="out" class="underline text-green-200">Cerrar sesión</button>
-</div>
-</aside>
-<main class="flex-1 min-w-0 h-screen overflow-y-auto">
-<header class="bg-white border-b px-6 py-4 sticky top-0 z-10"><h2 id="title" class="text-xl font-bold"></h2></header>
-<div id="view" class="p-4 md:p-6"></div>
-</main>
+  <div class="md:hidden bg-green-900 text-white p-3 flex justify-between items-center">
+    <b><i class="fa-solid fa-tractor mr-2"></i>AgroManager</b>
+    <button id="burger" class="text-xl"><i class="fa-solid fa-bars"></i></button>
+  </div>
+  <aside id="side" class="hidden md:flex md:w-60 shrink-0 bg-green-900 text-white flex-col justify-between md:min-h-screen">
+    <div>
+      <div class="p-5 border-b border-green-800"><b class="text-lg">AgroManager</b><p id="fn" class="text-xs text-green-300 truncate"></p></div>
+      <nav id="nav" class="p-3 space-y-1 text-sm"></nav>
+    </div>
+    <div class="p-4 border-t border-green-800 text-xs">
+      <p id="who" class="font-semibold truncate"></p><p id="role" class="text-green-300 mb-2"></p><button id="swFinca" class="block underline text-green-200 mb-1">Cambiar finca</button>
+      <button id="out" class="underline text-green-200">Cerrar sesión</button>
+    </div>
+  </aside>
+  <main class="flex-1 min-w-0 h-screen overflow-y-auto">
+    <header class="bg-white border-b px-6 py-4 sticky top-0 z-10"><h2 id="title" class="text-xl font-bold"></h2></header>
+    <div id="view" class="p-4 md:p-6"></div>
+  </main>
 </div>
 
 <!-- MODAL GENÉRICO -->
 <div id="modal" class="fixed inset-0 bg-black/50 z-50 hidden flex items-center justify-center p-4">
-<form id="mForm" class="bg-white rounded-2xl w-full max-w-md p-6 space-y-3 shadow-2xl max-h-[90vh] overflow-y-auto">
-<h3 id="mTitle" class="text-lg font-bold border-b pb-2"></h3>
-<div id="mFields" class="space-y-3"></div>
-<div class="flex justify-end gap-2 pt-3 border-t">
-<button type="button" id="mCancel" class="px-4 py-2 bg-gray-100 rounded-lg text-sm font-semibold">Cancelar</button>
-<button id="mSave" class="px-4 py-2 bg-green-700 text-white rounded-lg text-sm font-semibold">Guardar</button>
-</div>
-</form>
+  <form id="mForm" class="bg-white rounded-2xl w-full max-w-md p-6 space-y-3 shadow-2xl max-h-[90vh] overflow-y-auto">
+    <h3 id="mTitle" class="text-lg font-bold border-b pb-2"></h3>
+    <div id="mFields" class="space-y-3"></div>
+    <div class="flex justify-end gap-2 pt-3 border-t">
+      <button type="button" id="mCancel" class="px-4 py-2 bg-gray-100 rounded-lg text-sm font-semibold">Cancelar</button>
+      <button id="mSave" class="px-4 py-2 bg-green-700 text-white rounded-lg text-sm font-semibold">Guardar</button>
+    </div>
+  </form>
 </div>
 <div id="toast" class="fixed bottom-4 right-4 z-[60] hidden px-4 py-2 rounded-lg text-sm text-white shadow-lg"></div>
 
 <script type="module">
 import {initializeApp,deleteApp} from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
 import {getAuth,signInWithEmailAndPassword,signOut,onAuthStateChanged,sendPasswordResetEmail,createUserWithEmailAndPassword} from "https://www.gstatic.com/firebasejs/10.8.0/firebase-auth.js";
-import {getFirestore,collection,addDoc,onSnapshot,doc,setDoc,getDoc,updateDoc,deleteDoc,serverTimestamp} from "https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js";
+import {getFirestore,collection,addDoc,onSnapshot,doc,setDoc,getDoc,updateDoc,deleteDoc,serverTimestamp,arrayUnion,arrayRemove,getDocs} from "https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js";
 
 const cfg={apiKey:"AIzaSyCg8A6JFLPQr0PykaFKsJZkmp6YFjxo66A",authDomain:"ganaderia-vv.firebaseapp.com",projectId:"ganaderia-vv",storageBucket:"ganaderia-vv.firebasestorage.app",messagingSenderId:"897110713954",appId:"1:897110713954:web:188dda5e64b4803376533b"};
-const ADMIN_UID='Fdepl4nvK8c3RRtWMYxZ9zOocgF2'; // mismo UID que en firestore.rules
-const M='$'; // símbolo de moneda
+const ADMIN_UID='Fdepl4nvK8c3RRtWMYxZ9zOocgF2';   // mismo UID que en firestore.rules
+const M='$';                               // símbolo de moneda
 const app=initializeApp(cfg),auth=getAuth(app),db=getFirestore(app);
 
 const $=id=>document.getElementById(id);
@@ -88,144 +95,163 @@ finanzas:{t:'Movimientos financieros',f:[['fecha','Fecha','date'],['tipo','Tipo'
 const SEC={ganaderia:['lotesGanado','avancesGanado'],agricultura:['cultivos','labores'],maquinaria:['maquinaria','mantenimientos'],inventario:['inventario'],finanzas:['finanzas']};
 const NAV={dashboard:['Dashboard','chart-pie'],ganaderia:['Ganadería','cow'],agricultura:['Agricultura','seedling'],maquinaria:['Maquinaria','tractor'],inventario:['Inventario','boxes-stacked'],finanzas:['Finanzas','hand-holding-dollar'],usuarios:['Usuarios','users-gear']};
 
-let me=null,tab='dashboard',st={},unsub=[],editing=null,chartI=null;
+let me=null,tab='dashboard',st={},unsub=[],editing=null,chartI=null,fid=null,fincasAll=[];
+const cc=c=>collection(db,'fincas',fid,c),dd=(c,id)=>doc(db,'fincas',fid,c,id);
 const admin=()=>me&&me.rol==='admin';
 
 function toast(m,err){const t=$('toast');t.textContent=m;t.className='fixed bottom-4 right-4 z-[60] px-4 py-2 rounded-lg text-sm text-white shadow-lg '+(err?'bg-red-600':'bg-green-700');setTimeout(()=>t.classList.add('hidden'),4500)}
 
 // ---------- AUTH ----------
 $('lForm').onsubmit=async e=>{e.preventDefault();$('lErr').textContent='';$('lBtn').disabled=true;
-try{await signInWithEmailAndPassword(auth,$('lMail').value.trim(),$('lPass').value)}
-catch(er){$('lErr').textContent=er.code==='auth/too-many-requests'?'Demasiados intentos. Espera unos minutos.':'Correo o contraseña incorrectos.'}
-$('lBtn').disabled=false};
+  try{await signInWithEmailAndPassword(auth,$('lMail').value.trim(),$('lPass').value)}
+  catch(er){$('lErr').textContent=er.code==='auth/too-many-requests'?'Demasiados intentos. Espera unos minutos.':'Correo o contraseña incorrectos.'}
+  $('lBtn').disabled=false};
 $('lReset').onclick=async()=>{const m=$('lMail').value.trim();if(!m){$('lErr').textContent='Escribe tu correo primero.';return}
-try{await sendPasswordResetEmail(auth,m)}catch(e){}
-$('lErr').textContent='Si el correo existe, recibirás un enlace para restablecer tu contraseña.'};
-$('out').onclick=()=>signOut(auth);
+  try{await sendPasswordResetEmail(auth,m)}catch(e){}
+  $('lErr').textContent='Si el correo existe, recibirás un enlace para restablecer tu contraseña.'};
+$('out').onclick=()=>signOut(auth);$('fOut').onclick=()=>signOut(auth);
+$('swFinca').onclick=()=>{unsub.forEach(f=>f());unsub=[];st={};fid=null;showFincas()};
+$('fForm').onsubmit=async e=>{e.preventDefault();if(!admin())return;try{await addDoc(collection(db,'fincas'),{nombre:$('fName').value.trim(),creadoEn:serverTimestamp()});$('fName').value='';showFincas()}catch(er){toast('No se pudo crear ('+(er.code||er.message)+').',1)}};
 $('burger').onclick=()=>$('side').classList.toggle('hidden');
 
 onAuthStateChanged(auth,async u=>{
-unsub.forEach(f=>f());unsub=[];st={};me=null;
-$('app').classList.add('hidden');$('app').classList.remove('md:flex');$('login').classList.remove('hidden');
-if(!u)return;
-try{
-if(u.uid===ADMIN_UID) me={uid:u.uid,nombre:'Superadministrador',rol:'admin'};
-else{const d=await getDoc(doc(db,'usuarios',u.uid));
-if(!d.exists()||d.data().activo!==true){await signOut(auth);$('lErr').textContent='Tu cuenta no está autorizada. Contacta al administrador.';return}
-me={uid:u.uid,nombre:d.data().nombre||u.email,rol:'operador'}}
-}catch(e){await signOut(auth);$('lErr').textContent='No se pudo verificar tu acceso.';return}
-start();
+  unsub.forEach(f=>f());unsub=[];st={};me=null;fid=null;$('fincas').classList.add('hidden');
+  $('app').classList.add('hidden');$('app').classList.remove('md:flex');$('login').classList.remove('hidden');
+  if(!u)return;
+  try{
+    if(u.uid===ADMIN_UID) me={uid:u.uid,nombre:'Superadministrador',rol:'admin'};
+    else{const d=await getDoc(doc(db,'usuarios',u.uid));
+      if(!d.exists()||d.data().activo!==true){await signOut(auth);$('lErr').textContent='Tu cuenta no está autorizada. Contacta al administrador.';return}
+      me={uid:u.uid,nombre:d.data().nombre||u.email,rol:'operador',fincas:d.data().fincas||[]}}
+  }catch(e){await signOut(auth);$('lErr').textContent='No se pudo verificar tu acceso.';return}
+  showFincas();
 });
 
-function start(){
-$('login').classList.add('hidden');$('app').classList.remove('hidden');$('app').classList.add('md:flex');
-$('who').textContent=me.nombre;$('role').textContent=admin()?'Superadministrador':'Operador (ver y registrar)';
-$('nav').innerHTML=Object.entries(NAV).filter(([k])=>k!=='usuarios'||admin()).map(([k,[l,i]])=>`<button data-tab="${k}" class="nb w-full text-left flex items-center gap-3 px-4 py-2.5 rounded-lg hover:bg-green-800"><i class="fa-solid fa-${i} w-5 text-center"></i>${l}</button>`).join('');
-tab='dashboard';
-Object.keys(S).concat(admin()?['usuarios']:[]).forEach(c=>unsub.push(onSnapshot(collection(db,c),s=>{st[c]=s.docs.map(d=>({id:d.id,...d.data()}));render()},e=>toast('Sin acceso a '+c+' ('+e.code+')',1))));
-render();
+async function showFincas(){
+  $('login').classList.add('hidden');$('app').classList.add('hidden');$('app').classList.remove('md:flex');$('fincas').classList.remove('hidden');
+  $('fHi').textContent=me.nombre;$('fForm').classList.toggle('hidden',!admin());
+  $('fList').innerHTML='<p class="text-sm text-gray-400">Cargando…</p>';
+  try{
+    const l=admin()?(await getDocs(collection(db,'fincas'))).docs.map(d=>({id:d.id,...d.data()}))
+      :(await Promise.all(me.fincas.map(id=>getDoc(doc(db,'fincas',id)).then(d=>d.exists()?{id,...d.data()}:null).catch(()=>null)))).filter(Boolean);
+    fincasAll=l.sort((a,b)=>String(a.nombre).localeCompare(String(b.nombre)));
+    $('fList').innerHTML=l.map(f=>`<button data-a="pick" data-id="${esc(f.id)}" class="w-full text-left border rounded-xl p-4 hover:bg-green-50 flex items-center gap-3"><i class="fa-solid fa-warehouse text-green-700"></i><b>${esc(f.nombre)}</b></button>`).join('')||`<p class="text-sm text-gray-500">${admin()?'Crea tu primera finca abajo.':'No tienes fincas asignadas. Contacta al administrador.'}</p>`;
+  }catch(e){$('fList').innerHTML='<p class="text-sm text-red-600">No se pudieron cargar las fincas ('+esc(e.code||e.message)+').</p>'}
+}
+function start(id){
+fid=id;$('fincas').classList.add('hidden');
+  $('login').classList.add('hidden');$('app').classList.remove('hidden');$('app').classList.add('md:flex');
+  $('who').textContent=me.nombre;$('fn').textContent=(fincasAll.find(f=>f.id===fid)||{}).nombre||'';$('role').textContent=admin()?'Superadministrador':'Operador (ver y registrar)';
+  $('nav').innerHTML=Object.entries(NAV).filter(([k])=>k!=='usuarios'||admin()).map(([k,[l,i]])=>`<button data-tab="${k}" class="nb w-full text-left flex items-center gap-3 px-4 py-2.5 rounded-lg hover:bg-green-800"><i class="fa-solid fa-${i} w-5 text-center"></i>${l}</button>`).join('');
+  tab='dashboard';
+  const sub=(q,c)=>unsub.push(onSnapshot(q,s=>{st[c]=s.docs.map(d=>({id:d.id,...d.data()}));render()},e=>toast('Sin acceso a '+c+' ('+e.code+')',1)));
+Object.keys(S).forEach(c=>sub(cc(c),c));
+if(admin())['usuarios','fincas'].forEach(c=>sub(collection(db,c),c));
+  render();
 }
 
 // ---------- RENDER ----------
 const sorted=c=>[...(st[c]||[])].sort((a,b)=>(b.fecha||'').localeCompare(a.fecha||'')||(a.nombre||'').localeCompare(b.nombre||''));
 function render(){
-if(!me)return;
-document.querySelectorAll('.nb').forEach(b=>b.classList.toggle('on',b.dataset.tab===tab));
-$('title').textContent=NAV[tab][0];
-$('view').innerHTML=tab==='dashboard'?dash():tab==='usuarios'?users():SEC[tab].map(table).join('')+(tab==='finanzas'&&admin()?byUser():'');
-if(tab==='dashboard')drawChart();
+  if(!me)return;
+  document.querySelectorAll('.nb').forEach(b=>b.classList.toggle('on',b.dataset.tab===tab));
+  $('title').textContent=NAV[tab][0];
+  $('view').innerHTML=tab==='dashboard'?dash():tab==='usuarios'?users():SEC[tab].map(table).join('')+(tab==='finanzas'&&admin()?byUser():'');
+  if(tab==='dashboard')drawChart();
 }
 function fmt(f,v,r){
-if(f[0]==='monto'||f[0]==='costo'){const c=r.tipo==='Ingreso'?'text-green-700':r.tipo==='Gasto'?'text-red-600':'';return `<b class="${c}">${money(v)}</b>`}
-return esc(v||'-')}
+  if(f[0]==='monto'||f[0]==='costo'){const c=r.tipo==='Ingreso'?'text-green-700':r.tipo==='Gasto'?'text-red-600':'';return `<b class="${c}">${money(v)}</b>`}
+  return esc(v||'-')}
 function table(c){
-const s=S[c],rows=sorted(c),a=admin();
-const th=s.f.map(f=>`<th class="px-3 py-2">${esc(f[1])}</th>`).join('')+'<th class="px-3 py-2">Registrado por</th>'+(a?'<th></th>':'');
-const tr=rows.map(r=>`<tr class="border-t hover:bg-gray-50">${s.f.map(f=>`<td class="px-3 py-2">${fmt(f,r[f[0]],r)}</td>`).join('')}<td class="px-3 py-2 text-xs text-gray-500">${esc(r.creadoPorNombre)}</td>${a?`<td class="px-3 py-2 text-right whitespace-nowrap"><button data-a="edit" data-c="${c}" data-id="${esc(r.id)}" class="text-blue-600 mr-3" title="Editar"><i class="fa-solid fa-pen"></i></button><button data-a="del" data-c="${c}" data-id="${esc(r.id)}" class="text-red-600" title="Eliminar"><i class="fa-solid fa-trash-can"></i></button></td>`:''}</tr>`).join('')||`<tr><td colspan="12" class="p-6 text-center text-gray-400">Aún no hay registros. Usa "Registrar" para agregar el primero.</td></tr>`;
-return `<section class="bg-white rounded-2xl border shadow-sm p-4 mb-6"><div class="flex justify-between items-center mb-3"><h3 class="font-bold">${s.t}</h3><button data-a="new" data-c="${c}" class="bg-green-700 hover:bg-green-800 text-white text-sm font-semibold px-3 py-1.5 rounded-lg"><i class="fa-solid fa-plus mr-1"></i>Registrar</button></div><div class="overflow-x-auto"><table class="w-full text-sm text-left"><thead class="bg-gray-50 text-xs text-gray-600"><tr>${th}</tr></thead><tbody>${tr}</tbody></table></div></section>`}
+  const s=S[c],rows=sorted(c),a=admin();
+  const th=s.f.map(f=>`<th class="px-3 py-2">${esc(f[1])}</th>`).join('')+'<th class="px-3 py-2">Registrado por</th>'+(a?'<th></th>':'');
+  const tr=rows.map(r=>`<tr class="border-t hover:bg-gray-50">${s.f.map(f=>`<td class="px-3 py-2">${fmt(f,r[f[0]],r)}</td>`).join('')}<td class="px-3 py-2 text-xs text-gray-500">${esc(r.creadoPorNombre)}</td>${a?`<td class="px-3 py-2 text-right whitespace-nowrap"><button data-a="edit" data-c="${c}" data-id="${esc(r.id)}" class="text-blue-600 mr-3" title="Editar"><i class="fa-solid fa-pen"></i></button><button data-a="del" data-c="${c}" data-id="${esc(r.id)}" class="text-red-600" title="Eliminar"><i class="fa-solid fa-trash-can"></i></button></td>`:''}</tr>`).join('')||`<tr><td colspan="12" class="p-6 text-center text-gray-400">Aún no hay registros. Usa "Registrar" para agregar el primero.</td></tr>`;
+  return `<section class="bg-white rounded-2xl border shadow-sm p-4 mb-6"><div class="flex justify-between items-center mb-3"><h3 class="font-bold">${s.t}</h3><button data-a="new" data-c="${c}" class="bg-green-700 hover:bg-green-800 text-white text-sm font-semibold px-3 py-1.5 rounded-lg"><i class="fa-solid fa-plus mr-1"></i>Registrar</button></div><div class="overflow-x-auto"><table class="w-full text-sm text-left"><thead class="bg-gray-50 text-xs text-gray-600"><tr>${th}</tr></thead><tbody>${tr}</tbody></table></div></section>`}
 
 function byUser(){
-const m={};(st.finanzas||[]).forEach(f=>{const u=f.creadoPorNombre||'-';m[u]??={i:0,g:0,n:0};m[u][f.tipo==='Ingreso'?'i':'g']+=Number(f.monto)||0;m[u].n++});
-const rows=Object.entries(m).map(([u,x])=>`<tr class="border-t"><td class="px-3 py-2">${esc(u)}</td><td class="px-3 py-2">${x.n}</td><td class="px-3 py-2 text-green-700">${money(x.i)}</td><td class="px-3 py-2 text-red-600">${money(x.g)}</td></tr>`).join('')||'<tr><td colspan="4" class="p-4 text-center text-gray-400">Sin datos</td></tr>';
-return `<section class="bg-white rounded-2xl border shadow-sm p-4 mb-6"><h3 class="font-bold mb-3">Registros por usuario</h3><table class="w-full text-sm text-left"><thead class="bg-gray-50 text-xs text-gray-600"><tr><th class="px-3 py-2">Usuario</th><th class="px-3 py-2">Movimientos</th><th class="px-3 py-2">Ingresos</th><th class="px-3 py-2">Gastos</th></tr></thead><tbody>${rows}</tbody></table></section>`}
+  const m={};(st.finanzas||[]).forEach(f=>{const u=f.creadoPorNombre||'-';m[u]??={i:0,g:0,n:0};m[u][f.tipo==='Ingreso'?'i':'g']+=Number(f.monto)||0;m[u].n++});
+  const rows=Object.entries(m).map(([u,x])=>`<tr class="border-t"><td class="px-3 py-2">${esc(u)}</td><td class="px-3 py-2">${x.n}</td><td class="px-3 py-2 text-green-700">${money(x.i)}</td><td class="px-3 py-2 text-red-600">${money(x.g)}</td></tr>`).join('')||'<tr><td colspan="4" class="p-4 text-center text-gray-400">Sin datos</td></tr>';
+  return `<section class="bg-white rounded-2xl border shadow-sm p-4 mb-6"><h3 class="font-bold mb-3">Registros por usuario</h3><table class="w-full text-sm text-left"><thead class="bg-gray-50 text-xs text-gray-600"><tr><th class="px-3 py-2">Usuario</th><th class="px-3 py-2">Movimientos</th><th class="px-3 py-2">Ingresos</th><th class="px-3 py-2">Gastos</th></tr></thead><tbody>${rows}</tbody></table></section>`}
 
 const sumT=(a,t)=>a.filter(f=>f.tipo===t).reduce((x,f)=>x+(Number(f.monto)||0),0);
 const meses=()=>{const a=[],d=new Date();for(let i=5;i>=0;i--){const x=new Date(d.getFullYear(),d.getMonth()-i,1);a.push(x.getFullYear()+'-'+String(x.getMonth()+1).padStart(2,'0'))}return a};
 function dash(){
-const g=st.lotesGanado||[],mq=st.maquinaria||[],fin=(st.finanzas||[]).filter(f=>(f.fecha||'').startsWith(hoy().slice(0,7)));
-const bal=sumT(fin,'Ingreso')-sumT(fin,'Gasto'),lim=new Date(Date.now()+15*864e5).toISOString().slice(0,10),al=[];
-(st.inventario||[]).filter(i=>Number(i.stock)<=Number(i.minimo)).forEach(i=>al.push(['red',`Stock bajo: ${i.nombre} (${i.stock} ${i.unidad}, mín. ${i.minimo})`]));
-mq.filter(m=>m.estado!=='Operativo').forEach(m=>al.push(['amber',`${m.nombre}: ${m.estado}`]));
-const last={};(st.mantenimientos||[]).forEach(m=>{if(!last[m.equipo]||m.fecha>last[m.equipo].fecha)last[m.equipo]=m});
-Object.values(last).filter(m=>m.proxFecha&&m.proxFecha<=lim).forEach(m=>al.push(['amber',`Service de ${m.equipo}: ${m.proxFecha}`]));
-(st.cultivos||[]).filter(c=>c.fechaEst&&c.fechaEst<=lim).forEach(c=>al.push(['amber',`Cosecha de ${c.nombre}: ${c.fechaEst}`]));
-const card=(l,v,c='')=>`<div class="bg-white rounded-2xl border shadow-sm p-5"><p class="text-xs text-gray-500">${l}</p><p class="text-3xl font-black mt-1 ${c}">${v}</p></div>`;
-return `<div class="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-6">${card('Cabezas de ganado',g.reduce((x,l)=>x+(Number(l.cantidad)||0),0))}${card('Parcelas',(st.cultivos||[]).length)}${card('Equipos operativos',mq.filter(m=>m.estado==='Operativo').length+' / '+mq.length)}${card('Balance del mes',money(bal),bal>=0?'text-green-700':'text-red-600')}</div>
-<div class="grid lg:grid-cols-3 gap-6"><div class="lg:col-span-2 bg-white rounded-2xl border shadow-sm p-5"><h3 class="font-bold mb-3">Ingresos y gastos, últimos 6 meses</h3><div class="h-64"><canvas id="ch"></canvas></div></div>
-<div class="bg-white rounded-2xl border shadow-sm p-5"><h3 class="font-bold mb-3">Alertas</h3><div class="space-y-2 text-sm">${al.map(([c,t])=>`<p class="p-2 rounded border-l-4 ${c==='red'?'bg-red-50 border-red-500 text-red-800':'bg-amber-50 border-amber-500 text-amber-800'}">${esc(t)}</p>`).join('')||'<p class="text-gray-400">Sin alertas.</p>'}</div></div></div>`}
+  const g=st.lotesGanado||[],mq=st.maquinaria||[],fin=(st.finanzas||[]).filter(f=>(f.fecha||'').startsWith(hoy().slice(0,7)));
+  const bal=sumT(fin,'Ingreso')-sumT(fin,'Gasto'),lim=new Date(Date.now()+15*864e5).toISOString().slice(0,10),al=[];
+  (st.inventario||[]).filter(i=>Number(i.stock)<=Number(i.minimo)).forEach(i=>al.push(['red',`Stock bajo: ${i.nombre} (${i.stock} ${i.unidad}, mín. ${i.minimo})`]));
+  mq.filter(m=>m.estado!=='Operativo').forEach(m=>al.push(['amber',`${m.nombre}: ${m.estado}`]));
+  const last={};(st.mantenimientos||[]).forEach(m=>{if(!last[m.equipo]||m.fecha>last[m.equipo].fecha)last[m.equipo]=m});
+  Object.values(last).filter(m=>m.proxFecha&&m.proxFecha<=lim).forEach(m=>al.push(['amber',`Service de ${m.equipo}: ${m.proxFecha}`]));
+  (st.cultivos||[]).filter(c=>c.fechaEst&&c.fechaEst<=lim).forEach(c=>al.push(['amber',`Cosecha de ${c.nombre}: ${c.fechaEst}`]));
+  const card=(l,v,c='')=>`<div class="bg-white rounded-2xl border shadow-sm p-5"><p class="text-xs text-gray-500">${l}</p><p class="text-3xl font-black mt-1 ${c}">${v}</p></div>`;
+  return `<div class="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-6">${card('Cabezas de ganado',g.reduce((x,l)=>x+(Number(l.cantidad)||0),0))}${card('Parcelas',(st.cultivos||[]).length)}${card('Equipos operativos',mq.filter(m=>m.estado==='Operativo').length+' / '+mq.length)}${card('Balance del mes',money(bal),bal>=0?'text-green-700':'text-red-600')}</div>
+  <div class="grid lg:grid-cols-3 gap-6"><div class="lg:col-span-2 bg-white rounded-2xl border shadow-sm p-5"><h3 class="font-bold mb-3">Ingresos y gastos, últimos 6 meses</h3><div class="h-64"><canvas id="ch"></canvas></div></div>
+  <div class="bg-white rounded-2xl border shadow-sm p-5"><h3 class="font-bold mb-3">Alertas</h3><div class="space-y-2 text-sm">${al.map(([c,t])=>`<p class="p-2 rounded border-l-4 ${c==='red'?'bg-red-50 border-red-500 text-red-800':'bg-amber-50 border-amber-500 text-amber-800'}">${esc(t)}</p>`).join('')||'<p class="text-gray-400">Sin alertas.</p>'}</div></div></div>`}
 function drawChart(){
-const el=$('ch');if(!el)return;if(chartI)chartI.destroy();const ms=meses(),f=st.finanzas||[];
-chartI=new Chart(el,{type:'bar',data:{labels:ms,datasets:[{label:'Ingresos',data:ms.map(m=>sumT(f.filter(x=>(x.fecha||'').startsWith(m)),'Ingreso')),backgroundColor:'#16a34a'},{label:'Gastos',data:ms.map(m=>sumT(f.filter(x=>(x.fecha||'').startsWith(m)),'Gasto')),backgroundColor:'#dc2626'}]},options:{responsive:true,maintainAspectRatio:false,scales:{y:{beginAtZero:true}}}})}
+  const el=$('ch');if(!el)return;if(chartI)chartI.destroy();const ms=meses(),f=st.finanzas||[];
+  chartI=new Chart(el,{type:'bar',data:{labels:ms,datasets:[{label:'Ingresos',data:ms.map(m=>sumT(f.filter(x=>(x.fecha||'').startsWith(m)),'Ingreso')),backgroundColor:'#16a34a'},{label:'Gastos',data:ms.map(m=>sumT(f.filter(x=>(x.fecha||'').startsWith(m)),'Gasto')),backgroundColor:'#dc2626'}]},options:{responsive:true,maintainAspectRatio:false,scales:{y:{beginAtZero:true}}}})}
 
 // ---------- USUARIOS (solo admin) ----------
 function users(){
-const rows=(st.usuarios||[]).map(u=>`<tr class="border-t"><td class="px-3 py-2">${esc(u.nombre)}</td><td class="px-3 py-2">${esc(u.email)}</td><td class="px-3 py-2">${u.activo?'<span class="text-green-700 font-semibold">Activo</span>':'<span class="text-red-600 font-semibold">Desactivado</span>'}</td><td class="px-3 py-2 text-right whitespace-nowrap"><button data-a="tog" data-id="${esc(u.id)}" class="text-blue-600 mr-3">${u.activo?'Desactivar':'Activar'}</button><button data-a="rst" data-id="${esc(u.id)}" class="text-gray-600">Restablecer clave</button></td></tr>`).join('')||'<tr><td colspan="4" class="p-6 text-center text-gray-400">Aún no hay operadores.</td></tr>';
-return `<section class="bg-white rounded-2xl border shadow-sm p-4 mb-6"><h3 class="font-bold mb-3">Crear operador</h3><form id="uForm" class="grid sm:grid-cols-4 gap-2"><input name="n" required maxlength="80" placeholder="Nombre" class="border rounded-lg p-2 text-sm"><input name="e" type="email" required placeholder="Correo" class="border rounded-lg p-2 text-sm"><input name="p" type="password" required minlength="8" placeholder="Contraseña (mín. 8)" class="border rounded-lg p-2 text-sm"><button class="bg-green-700 text-white rounded-lg text-sm font-semibold p-2">Crear usuario</button></form><p class="text-xs text-gray-500 mt-2">Los operadores pueden ver y registrar. Solo tú puedes editar y eliminar.</p></section>
-<section class="bg-white rounded-2xl border shadow-sm p-4"><h3 class="font-bold mb-3">Usuarios</h3><div class="overflow-x-auto"><table class="w-full text-sm text-left"><thead class="bg-gray-50 text-xs text-gray-600"><tr><th class="px-3 py-2">Nombre</th><th class="px-3 py-2">Correo</th><th class="px-3 py-2">Estado</th><th></th></tr></thead><tbody>${rows}</tbody></table></div></section>`}
+  const rows=(st.usuarios||[]).map(u=>`<tr class="border-t"><td class="px-3 py-2">${esc(u.nombre)}</td><td class="px-3 py-2">${esc(u.email)}</td><td class="px-3 py-2 text-xs">${(st.fincas||[]).map(f=>`<label class="mr-3 whitespace-nowrap"><input type="checkbox" data-a="fin" data-id="${esc(u.id)}" data-f="${esc(f.id)}" ${(u.fincas||[]).includes(f.id)?'checked':''}> ${esc(f.nombre)}</label>`).join('')}</td><td class="px-3 py-2">${u.activo?'<span class="text-green-700 font-semibold">Activo</span>':'<span class="text-red-600 font-semibold">Desactivado</span>'}</td><td class="px-3 py-2 text-right whitespace-nowrap"><button data-a="tog" data-id="${esc(u.id)}" class="text-blue-600 mr-3">${u.activo?'Desactivar':'Activar'}</button><button data-a="rst" data-id="${esc(u.id)}" class="text-gray-600">Restablecer clave</button></td></tr>`).join('')||'<tr><td colspan="5" class="p-6 text-center text-gray-400">Aún no hay operadores.</td></tr>';
+  return `<section class="bg-white rounded-2xl border shadow-sm p-4 mb-6"><h3 class="font-bold mb-3">Crear operador</h3><form id="uForm" class="grid sm:grid-cols-4 gap-2"><input name="n" required maxlength="80" placeholder="Nombre" class="border rounded-lg p-2 text-sm"><input name="e" type="email" required placeholder="Correo" class="border rounded-lg p-2 text-sm"><input name="p" type="password" required minlength="8" placeholder="Contraseña (mín. 8)" class="border rounded-lg p-2 text-sm"><button class="bg-green-700 text-white rounded-lg text-sm font-semibold p-2">Crear usuario</button></form><p class="text-xs text-gray-500 mt-2">Los operadores pueden ver y registrar. Solo tú puedes editar y eliminar.</p></section>
+  <section class="bg-white rounded-2xl border shadow-sm p-4"><h3 class="font-bold mb-3">Usuarios</h3><div class="overflow-x-auto"><table class="w-full text-sm text-left"><thead class="bg-gray-50 text-xs text-gray-600"><tr><th class="px-3 py-2">Nombre</th><th class="px-3 py-2">Correo</th><th class="px-3 py-2">Fincas</th><th class="px-3 py-2">Estado</th><th></th></tr></thead><tbody>${rows}</tbody></table></div></section>`}
 async function crearUsuario(n,e,p){
-const sec=initializeApp(cfg,'sec'+Date.now()); // app secundaria: no cierra tu sesión
-try{const a=getAuth(sec),cr=await createUserWithEmailAndPassword(a,e,p);
-await setDoc(doc(db,'usuarios',cr.user.uid),{nombre:n,email:e,rol:'operador',activo:true,creadoEn:serverTimestamp()});
-await signOut(a)}finally{await deleteApp(sec)}}
+  const sec=initializeApp(cfg,'sec'+Date.now());   // app secundaria: no cierra tu sesión
+  try{const a=getAuth(sec),cr=await createUserWithEmailAndPassword(a,e,p);
+    await setDoc(doc(db,'usuarios',cr.user.uid),{nombre:n,email:e,rol:'operador',activo:true,fincas:fid?[fid]:[],creadoEn:serverTimestamp()});
+    await signOut(a)}finally{await deleteApp(sec)}}
 
 // ---------- FORMULARIO GENÉRICO ----------
 const cls='w-full border border-gray-300 rounded-lg p-2 text-sm';
 function openForm(c,id){
-const s=S[c],r=id?(st[c]||[]).find(x=>x.id===id)||{}:{};editing={c,id};
-$('mTitle').textContent=(id?'Editar: ':'Registrar: ')+s.t;
-$('mFields').innerHTML=s.f.map(([k,l,t,o={}])=>{
-const v=r[k]??(t==='date'&&!o.opt?hoy():''),rq=o.opt?'':'required';let i;
-if(Array.isArray(t)||t[0]==='@'){const ops=Array.isArray(t)?t:(st[t.slice(1)]||[]).map(x=>x.nombre);
-i=`<select name="${k}" ${rq} class="${cls}">${ops.length?ops.map(x=>`<option ${x===v?'selected':''}>${esc(x)}</option>`).join(''):'<option value="">Primero registra el dato base</option>'}</select>`}
-else if(t==='textarea')i=`<textarea name="${k}" rows="2" maxlength="500" class="${cls}">${esc(v)}</textarea>`;
-else i=`<input name="${k}" type="${t}" value="${esc(v)}" ${rq} ${o.min!=null?`min="${o.min}"`:''} ${o.step?`step="${o.step}"`:t==='number'?'step="any"':''} ${t==='text'?'maxlength="200"':''} class="${cls}">`;
-return `<div><label class="block text-xs font-semibold text-gray-600 mb-1">${esc(l)}</label>${i}</div>`}).join('');
-$('modal').classList.remove('hidden');
+  const s=S[c],r=id?(st[c]||[]).find(x=>x.id===id)||{}:{};editing={c,id};
+  $('mTitle').textContent=(id?'Editar: ':'Registrar: ')+s.t;
+  $('mFields').innerHTML=s.f.map(([k,l,t,o={}])=>{
+    const v=r[k]??(t==='date'&&!o.opt?hoy():''),rq=o.opt?'':'required';let i;
+    if(Array.isArray(t)||t[0]==='@'){const ops=Array.isArray(t)?t:(st[t.slice(1)]||[]).map(x=>x.nombre);
+      i=`<select name="${k}" ${rq} class="${cls}">${ops.length?ops.map(x=>`<option ${x===v?'selected':''}>${esc(x)}</option>`).join(''):'<option value="">Primero registra el dato base</option>'}</select>`}
+    else if(t==='textarea')i=`<textarea name="${k}" rows="2" maxlength="500" class="${cls}">${esc(v)}</textarea>`;
+    else i=`<input name="${k}" type="${t}" value="${esc(v)}" ${rq} ${o.min!=null?`min="${o.min}"`:''} ${o.step?`step="${o.step}"`:t==='number'?'step="any"':''} ${t==='text'?'maxlength="200"':''} class="${cls}">`;
+    return `<div><label class="block text-xs font-semibold text-gray-600 mb-1">${esc(l)}</label>${i}</div>`}).join('');
+  $('modal').classList.remove('hidden');
 }
 const closeForm=()=>$('modal').classList.add('hidden');
 $('mCancel').onclick=closeForm;
 $('mForm').onsubmit=async e=>{
-e.preventDefault();const {c,id}=editing,fd=new FormData(e.target),d={};
-S[c].f.forEach(([k,,t])=>{const v=String(fd.get(k)??'').trim();d[k]=t==='number'?Number(v):v});
-$('mSave').disabled=true;
-try{
-if(id){if(!admin())throw{code:'solo-admin'};await updateDoc(doc(db,c,id),{...d,editadoPor:me.uid,editadoEn:serverTimestamp()})}
-else await addDoc(collection(db,c),{...d,creadoPor:me.uid,creadoPorNombre:me.nombre,creadoEn:serverTimestamp()});
-closeForm();toast('Guardado correctamente.');
-}catch(er){toast('No se pudo guardar ('+(er.code||er.message)+').',1)}
-$('mSave').disabled=false;
+  e.preventDefault();const {c,id}=editing,fd=new FormData(e.target),d={};
+  S[c].f.forEach(([k,,t])=>{const v=String(fd.get(k)??'').trim();d[k]=t==='number'?Number(v):v});
+  $('mSave').disabled=true;
+  try{
+    if(id){if(!admin())throw{code:'solo-admin'};await updateDoc(dd(c,id),{...d,editadoPor:me.uid,editadoEn:serverTimestamp()})}
+    else await addDoc(cc(c),{...d,creadoPor:me.uid,creadoPorNombre:me.nombre,creadoEn:serverTimestamp()});
+    closeForm();toast('Guardado correctamente.');
+  }catch(er){toast('No se pudo guardar ('+(er.code||er.message)+').',1)}
+  $('mSave').disabled=false;
 };
 
 // ---------- EVENTOS ----------
 document.addEventListener('click',async e=>{
-const t=e.target.closest('[data-tab],[data-a]');if(!t||!me)return;
-if(t.dataset.tab){tab=t.dataset.tab;if(innerWidth<768)$('side').classList.add('hidden');return render()}
-const {a,c,id}=t.dataset;
-try{
-if(a==='new')openForm(c);
-else if(a==='edit'&&admin())openForm(c,id);
-else if(a==='del'&&admin()&&confirm('¿Eliminar este registro? No se puede deshacer.')){await deleteDoc(doc(db,c,id));toast('Registro eliminado.')}
-else if(a==='tog'&&admin()){const u=st.usuarios.find(x=>x.id===id);await updateDoc(doc(db,'usuarios',id),{activo:!u.activo});toast('Usuario actualizado.')}
-else if(a==='rst'&&admin()){const u=st.usuarios.find(x=>x.id===id);await sendPasswordResetEmail(auth,u.email);toast('Enlace de restablecimiento enviado a '+u.email)}
-}catch(er){toast('Acción rechazada ('+(er.code||er.message)+').',1)}
+  const t=e.target.closest('[data-tab],[data-a]');if(!t||!me)return;
+  if(t.dataset.tab){tab=t.dataset.tab;if(innerWidth<768)$('side').classList.add('hidden');return render()}
+  const {a,c,id}=t.dataset;
+  try{
+    if(a==='pick')start(id);
+    else if(a==='fin'&&admin()){await updateDoc(doc(db,'usuarios',id),{fincas:t.checked?arrayUnion(t.dataset.f):arrayRemove(t.dataset.f)});toast('Acceso actualizado.')}
+    else if(a==='new')openForm(c);
+    else if(a==='edit'&&admin())openForm(c,id);
+    else if(a==='del'&&admin()&&confirm('¿Eliminar este registro? No se puede deshacer.')){await deleteDoc(dd(c,id));toast('Registro eliminado.')}
+    else if(a==='tog'&&admin()){const u=st.usuarios.find(x=>x.id===id);await updateDoc(doc(db,'usuarios',id),{activo:!u.activo});toast('Usuario actualizado.')}
+    else if(a==='rst'&&admin()){const u=st.usuarios.find(x=>x.id===id);await sendPasswordResetEmail(auth,u.email);toast('Enlace de restablecimiento enviado a '+u.email)}
+  }catch(er){toast('Acción rechazada ('+(er.code||er.message)+').',1)}
 });
 document.addEventListener('submit',async e=>{
-if(e.target.id!=='uForm')return;e.preventDefault();const f=new FormData(e.target),b=e.target.querySelector('button');b.disabled=true;
-try{await crearUsuario(f.get('n').trim(),f.get('e').trim(),f.get('p'));toast('Usuario creado.');e.target.reset()}
-catch(er){toast(er.code==='auth/email-already-in-use'?'Ese correo ya existe.':'No se pudo crear ('+(er.code||er.message)+').',1)}
-b.disabled=false;
+  if(e.target.id!=='uForm')return;e.preventDefault();const f=new FormData(e.target),b=e.target.querySelector('button');b.disabled=true;
+  try{await crearUsuario(f.get('n').trim(),f.get('e').trim(),f.get('p'));toast('Usuario creado.');e.target.reset()}
+  catch(er){toast(er.code==='auth/email-already-in-use'?'Ese correo ya existe.':'No se pudo crear ('+(er.code||er.message)+').',1)}
+  b.disabled=false;
 });
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
 </script>
 </body>
 </html>
-
