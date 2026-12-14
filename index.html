@@ -468,8 +468,11 @@ function mountMap(){
   if(!mapEl){mapEl=document.createElement('div');mapEl.id='map';
     map=L.map(mapEl).setView([-17.78,-63.18],6);
     const sat=L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',{maxZoom:19,attribution:'Imágenes © Esri'}),osm=L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'© OpenStreetMap'});
-    const nom=L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/Reference/World_Boundaries_and_Places/MapServer/tile/{z}/{y}/{x}',{maxZoom:19,attribution:'Nombres © Esri'}),hib=L.layerGroup([sat,nom]);
-    hib.addTo(map);L.control.layers({'Satélite con nombres':hib,'Satélite limpio':sat,'Calles':osm}).addTo(map);mapLayer=L.layerGroup().addTo(map);
+    const rf=(n,t)=>L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/Reference/'+n+'/MapServer/tile/{z}/{y}/{x}',{maxZoom:19,attribution:t}),
+      nom=rf('World_Boundaries_and_Places','Nombres © Esri'),via=rf('World_Transportation','Calles © Esri');
+    sat.addTo(map);via.addTo(map);nom.addTo(map);
+    L.control.layers({'Satélite':sat,'Mapa de calles':osm},{'Calles y caminos':via,'Nombres de lugares':nom},{collapsed:true}).addTo(map);
+    mapLayer=L.layerGroup().addTo(map);
     map.on('click',ev=>{if(dr){dr.pts.push([ev.latlng.lng,ev.latlng.lat]);drawDr()}});mapFit=true}
   slot.appendChild(mapEl);map.invalidateSize();drawFeatures();drawDr()}
 function mapView(){
