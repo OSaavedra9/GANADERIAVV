@@ -288,7 +288,7 @@ function table(c){
   const s=S[c],a=admin(),xs=X[c]||[],k=CH[c],opts=k?s.f.find(f=>f[0]===k)[2]:null;
   const th=s.f.map(f=>`<th class="px-3 py-2">${esc(f[1])}</th>`).join('')+xs.map(x=>`<th class="px-3 py-2">${esc(x[0])}</th>`).join('')+'<th class="px-3 py-2">Registrado por</th>'+(a?'<th></th>':'');
   const chips=opts?`<div class="flex gap-2 overflow-x-auto pb-3 -mx-1 px-1">${['',...opts].map(v=>`<button data-a="chip" data-c="${c}" data-v="${esc(v)}" class="pill ${(F(c).chip||'')===v?'sel':''}">${v?esc(v):'Todos'}</button>`).join('')}</div>`:'';
-  return `<section class="bg-white rounded-2xl border shadow-sm p-4 mb-6"><div class="flex justify-between items-center mb-3 gap-2"><h3 class="font-bold">${s.t}</h3><div class="flex gap-2"><button data-a="csv" data-c="${c}" class="bg-gray-100 hover:bg-gray-200 text-gray-700 text-sm font-semibold px-3 py-2 rounded-xl" title="Exportar a Excel (CSV)"><i class="fa-solid fa-file-csv mr-1"></i>Excel</button><button data-a="new" data-c="${c}" class="bg-green-700 hover:bg-green-800 text-white text-sm font-semibold px-4 py-2 rounded-xl"><i class="fa-solid fa-plus mr-1"></i>Registrar</button></div></div>
+  return `<section class="bg-white rounded-2xl border shadow-sm p-4 mb-6"><div class="flex justify-between items-center mb-3 gap-2"><h3 class="font-bold">${s.t}</h3><div class="flex gap-2"><button data-a="excel" data-c="${c}" class="bg-gray-100 hover:bg-gray-200 text-gray-700 text-sm font-semibold px-3 py-2 rounded-xl" title="Cargar o exportar con Excel"><i class="fa-solid fa-file-excel mr-1"></i>Excel</button><button data-a="new" data-c="${c}" class="bg-green-700 hover:bg-green-800 text-white text-sm font-semibold px-4 py-2 rounded-xl"><i class="fa-solid fa-plus mr-1"></i>Registrar</button></div></div>
   <div class="relative mb-3"><i class="fa-solid fa-magnifying-glass absolute left-3 top-1/2 -translate-y-1/2 text-gray-400"></i><input data-q="${c}" type="search" value="${esc(F(c).q)}" placeholder="Buscar en ${esc(s.t.toLowerCase())}…" class="w-full border rounded-xl py-2.5 pl-9 pr-3 text-sm"></div>${chips}
   <div class="overflow-x-auto"><table class="w-full text-sm text-left"><thead class="bg-gray-50 text-xs text-gray-600"><tr>${th}</tr></thead><tbody id="tb_${c}">${rowsHtml(c)}</tbody></table></div><p id="n_${c}" class="text-xs text-gray-400 mt-2">${cnt(c)}</p></section>`}
 
@@ -589,6 +589,76 @@ $('mForm').onsubmit=async e=>{
   $('mSave').disabled=false;
 };
 
+// ---------- EXCEL: cargar datos desde CSV / Excel ----------
+const nrm=s=>String(s??'').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[^a-z0-9]/g,'');
+let impX=null,xC='';
+const xfile=document.createElement('input');xfile.type='file';xfile.id='xfile';xfile.accept='.csv,.txt,.xlsx,.xls';xfile.style.cssText='position:absolute;left:-9999px;width:1px;height:1px';document.body.appendChild(xfile);
+function sheetExcel(c){
+  const b='w-full text-left bg-white border rounded-2xl p-4 flex items-center gap-3 mb-2';
+  openSheet(`<h3 class="text-lg font-bold mb-1">${esc(S[c].t)}</h3><p class="text-xs text-gray-500 mb-4">Carga muchos registros de una vez desde un archivo de Excel o CSV.</p>
+  <button data-a="xcargar" data-c="${c}" class="${b}"><span class="ico ig shrink-0"><i class="fa-solid fa-file-arrow-up"></i></span><span><b class="block">Cargar desde Excel o CSV</b><span class="text-xs text-gray-500">Elige tu archivo (.xlsx o .csv)</span></span></button>
+  <button data-a="xplant" data-c="${c}" class="${b}"><span class="ico ib shrink-0"><i class="fa-solid fa-table"></i></span><span><b class="block">Descargar plantilla</b><span class="text-xs text-gray-500">Archivo con las columnas correctas y un ejemplo</span></span></button>
+  <button data-a="csv" data-c="${c}" class="${b}"><span class="ico ia shrink-0"><i class="fa-solid fa-file-csv"></i></span><span><b class="block">Exportar lo registrado</b><span class="text-xs text-gray-500">Baja estos datos a Excel (CSV)</span></span></button>`)}
+function bajar(nombre,txt){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['﻿'+txt],{type:'text/csv;charset=utf-8'}));a.download=nombre;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),4000)}
+function plantilla(c){
+  const s=S[c],q=v=>'"'+String(v).replace(/"/g,'""')+'"',lst=t=>Array.isArray(t)?t:(st[t.slice(1)]||[]).map(x=>x.nombre);
+  const ej=s.f.map(([k,,t])=>t==='number'?1:t==='date'?hoy():(Array.isArray(t)||t[0]==='@')?(lst(t)[0]||''):'Ejemplo');
+  bajar('plantilla-'+c+'.csv',[s.f.map(f=>q(f[1])),ej.map(q)].map(r=>r.join(';')).join('\r\n'));closeSheet();toast('Plantilla descargada. Llénala y cárgala con "Cargar desde Excel".')}
+function parseCsv(t){
+  t=t.replace(/^﻿/,'');const l1=t.split(/\r?\n/)[0]||'',d=[';',',','\t'].map(x=>[x,l1.split(x).length]).sort((a,b)=>b[1]-a[1])[0][0],rows=[];let r=[],f='',q=false;
+  for(let i=0;i<t.length;i++){const ch=t[i];
+    if(q){if(ch==='"'){if(t[i+1]==='"'){f+='"';i++}else q=false}else f+=ch}
+    else if(ch==='"')q=true;else if(ch===d){r.push(f);f=''}
+    else if(ch==='\n'||ch==='\r'){if(ch==='\r'&&t[i+1]==='\n')i++;r.push(f);f='';rows.push(r);r=[]}
+    else f+=ch}
+  if(f!==''||r.length){r.push(f);rows.push(r)}return rows}
+function cargarXlsx(){return window.XLSX?Promise.resolve():new Promise((ok,no)=>{const s=document.createElement('script');s.src='https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js';s.onload=ok;s.onerror=()=>no(new Error('Para abrir archivos .xlsx necesitas internet. Guárdalo como CSV o inténtalo con señal.'));document.head.appendChild(s)})}
+async function leerTabla(file){
+  if(file.size>5e6)throw new Error('El archivo pesa más de 5 MB.');
+  if(/\.xlsx?$/i.test(file.name)){await cargarXlsx();const wb=XLSX.read(await file.arrayBuffer(),{type:'array'}),ws=wb.Sheets[wb.SheetNames[0]];return XLSX.utils.sheet_to_json(ws,{header:1,raw:false,dateNF:'yyyy-mm-dd',defval:''})}
+  return parseCsv(await file.text())}
+function fechaOk(v){v=String(v).trim();let m;
+  if(m=v.match(/^(\d{4})[-\/](\d{1,2})[-\/](\d{1,2})/))return fx(+m[1],+m[2],+m[3]);
+  if(m=v.match(/^(\d{1,2})[-\/.](\d{1,2})[-\/.](\d{2,4})/))return fx(m[3].length===2?2000+ +m[3]:+m[3],+m[2],+m[1]);
+  if(/^\d{5}$/.test(v)){const d=new Date(Date.UTC(1899,11,30)+ +v*864e5);return d.toISOString().slice(0,10)}
+  return ''}
+function fx(y,m,d){if(m<1||m>12||d<1||d>31||y<1990||y>2100)return '';const x=new Date(Date.UTC(y,m-1,d));return x.getUTCMonth()===m-1?x.toISOString().slice(0,10):''}
+function validarFilas(c,tabla){
+  const s=S[c],H=(tabla[0]||[]).map(nrm),col=s.f.map(([k,l])=>{const nl=nrm(l);let i=H.indexOf(nl);if(i<0)i=H.indexOf(nrm(k));if(i<0)i=H.findIndex(h=>h.length>=4&&nl.startsWith(h));return i});
+  const falta=s.f.filter((f,i)=>col[i]<0&&!(f[3]&&f[3].opt)).map(f=>f[1]);
+  if(falta.length)throw new Error('Faltan columnas en el archivo: '+falta.join(', ')+'. Descarga la plantilla para ver el formato.');
+  const lst=t=>Array.isArray(t)?t:(st[t.slice(1)]||[]).map(x=>x.nombre),ok=[],err=[];
+  tabla.slice(1).forEach((fila,n)=>{
+    if(!fila.some(x=>String(x).trim()))return;
+    const d={},pr=[];
+    s.f.forEach(([k,l,t,o={}],i)=>{
+      let v=col[i]>=0?String(fila[col[i]]??'').trim():'';
+      if(!v){if(!o.opt)pr.push(l+' está vacío');else if(t!=='number')d[k]='';return}
+      if(t==='number'){const x=Number(v.replace(/\s/g,'').replace(',','.'));if(!isFinite(x))pr.push(l+' no es un número');else if(o.min!=null&&x<o.min)pr.push(l+' debe ser al menos '+o.min);else d[k]=x}
+      else if(t==='date'){const f=fechaOk(v);f?d[k]=f:pr.push(l+' no es una fecha válida (usa día/mes/año)')}
+      else if(Array.isArray(t)||t[0]==='@'){const m=lst(t).find(x=>nrm(x)===nrm(v));m?d[k]=m:pr.push(l+': "'+v.slice(0,30)+'" no existe'+(t[0]==='@'?' (regístralo primero)':''))}
+      else d[k]=v.slice(0,t==='textarea'?500:200)});
+    pr.length?err.push('Fila '+(n+2)+': '+pr.join('; ')):ok.push(d)});
+  return {ok,err}}
+function sheetImpX(c,ok,err){
+  impX={c,rows:ok};const mx=ok.length>500;
+  openSheet(`<h3 class="text-lg font-bold mb-1">Cargar en ${esc(S[c].t)}</h3>
+  <div class="flex gap-2 mb-3"><span class="px-3 py-1.5 rounded-full text-sm font-semibold ig">${ok.length} lista${ok.length===1?'':'s'}</span>${err.length?`<span class="px-3 py-1.5 rounded-full text-sm font-semibold ir">${err.length} con error</span>`:''}</div>
+  ${err.length?`<div class="al al-amber mb-3 flex-wrap"><span class="w-full font-semibold">Estas filas no se cargarán:</span><ul class="text-xs list-disc pl-5 w-full space-y-1">${err.slice(0,8).map(e=>`<li>${esc(e)}</li>`).join('')}</ul>${err.length>8?`<span class="text-xs">…y ${err.length-8} más.</span>`:''}</div>`:''}
+  ${mx?'<div class="al al-amber mb-3"><span>Máximo 500 filas por carga. Divide el archivo.</span></div>':''}
+  ${ok.length?'<p class="text-xs text-gray-500 mb-3">Si ya cargaste estos registros antes, se duplicarán. Revisa antes de confirmar.</p>':''}
+  <button data-a="ximp" class="w-full bg-green-700 text-white font-semibold rounded-xl py-3 mb-2" ${ok.length&&!mx?'':'disabled style="opacity:.4"'}>Cargar ${ok.length} registro${ok.length===1?'':'s'}</button>
+  <button data-a="closeSheet" class="w-full bg-gray-100 rounded-xl py-3 font-semibold">Cancelar</button>`)}
+xfile.addEventListener('change',async()=>{const f=xfile.files&&xfile.files[0];xfile.value='';if(!f||!xC)return;
+  try{toast('Leyendo '+f.name+'…');const {ok,err}=validarFilas(xC,await leerTabla(f));
+    if(!ok.length&&!err.length)throw new Error('El archivo no tiene filas con datos.');sheetImpX(xC,ok,err)}
+  catch(er){toast(er.message||'No se pudo leer el archivo.',1)}});
+async function cargarX(){
+  if(!impX||!impX.rows.length)return;const {c,rows}=impX;impX=null;
+  try{const ps=rows.map(d=>addDoc(cc(c),{...d,creadoPor:me.uid,creadoPorNombre:me.nombre,creadoEn:serverTimestamp()}));
+    const r=await commit(Promise.all(ps));closeSheet();toast(r==='pend'?rows.length+' registros guardados en el teléfono. Se enviarán cuando haya señal.':rows.length+' registro'+(rows.length===1?'':'s')+' cargado'+(rows.length===1?'':'s')+' correctamente.')}
+  catch(er){toast('No se pudo cargar ('+(er.code||er.message)+').',1)}}
+
 // ---------- EVENTOS ----------
 document.addEventListener('click',async e=>{
   const t=e.target.closest('[data-tab],[data-a]');if(!t||!me)return;
@@ -620,7 +690,11 @@ document.addEventListener('click',async e=>{
     else if(a==='opt'){const inp=$('mForm').elements[t.dataset.k];inp.value=t.dataset.v;t.parentElement.querySelectorAll('.opt').forEach(b=>b.classList.toggle('sel',b===t));
       const er=t.closest('.step')&&t.closest('.step').querySelector('.err');if(er)er.classList.add('hidden');if(wz&&wz.i<wz.n-1)setTimeout(stepNext,200)}
     else if(a==='fin'&&admin()){await updateDoc(doc(db,'usuarios',id),{fincas:t.checked?arrayUnion(t.dataset.f):arrayRemove(t.dataset.f)});toast('Acceso actualizado.')}
-    else if(a==='csv')exportCsv(c);
+    else if(a==='csv'){exportCsv(c);closeSheet()}
+    else if(a==='excel')sheetExcel(c)
+    else if(a==='xcargar'){xC=c;xfile.click()}
+    else if(a==='xplant')plantilla(c)
+    else if(a==='ximp')cargarX()
     else if(a==='new')openForm(c,null,JSON.parse(t.dataset.pre||'{}'));
     else if(a==='edit'&&admin())openForm(c,id);
     else if(a==='del'&&admin()&&confirm('¿Eliminar este registro? No se puede deshacer.')){const r=await commit(deleteDoc(dd(c,id)));toast(r==='pend'?'Eliminación guardada; se enviará cuando haya señal.':'Registro eliminado.')}
