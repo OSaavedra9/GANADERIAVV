@@ -52,9 +52,8 @@ html.dark .pill.sel{background:#16a34a;color:#fff}
 html.dark .bn{color:#94a3b8}html.dark .bn.sel{color:#4ade80}
 html.dark .ig{background:#12301f;color:#4ade80}html.dark .ib{background:#14274a;color:#93c5fd}html.dark .ia{background:#3a2a0c;color:#fcd34d}html.dark .ir{background:#3b1519;color:#fca5a5}
 html.dark .shadow-sm{box-shadow:none}
-#bnav{padding-bottom:env(safe-area-inset-bottom)}
-#modal .sa,#sheet .sa{padding-bottom:calc(1rem + env(safe-area-inset-bottom))}
-@media(max-width:767px){#fab{bottom:calc(5rem + env(safe-area-inset-bottom))}#view{padding-bottom:calc(8rem + env(safe-area-inset-bottom))}#net{bottom:calc(4rem + env(safe-area-inset-bottom))}#toast{bottom:calc(6rem + env(safe-area-inset-bottom))}}
+#bnav{padding-bottom:calc(max(env(safe-area-inset-bottom),28px) + 10px)}
+@media(max-width:767px){#modal .sa,#sheet .sa{padding-bottom:calc(1rem + max(env(safe-area-inset-bottom),28px))}#fab{bottom:calc(4.5rem + max(env(safe-area-inset-bottom),28px) + 10px)}#view{padding-bottom:calc(8rem + max(env(safe-area-inset-bottom),28px))}#net{bottom:calc(4rem + max(env(safe-area-inset-bottom),28px) + 10px)}#toast{bottom:calc(5.5rem + max(env(safe-area-inset-bottom),28px) + 10px)}}
 </style>
 </head>
 <body class="text-gray-800 min-h-screen">
