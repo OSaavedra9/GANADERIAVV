@@ -71,8 +71,8 @@ html.dark .sec{color:#94a3b8}
 <div id="login" class="min-h-screen flex items-center justify-center p-4">
   <form id="lForm" class="bg-white rounded-2xl shadow-lg p-8 w-full max-w-sm space-y-4">
     <div class="text-center"><i class="fa-solid fa-tractor text-4xl text-green-700"></i>
-      <h1 class="text-2xl font-bold mt-2">AgroManager</h1><p class="text-sm text-gray-500">Ingresa con tu cuenta autorizada</p></div>
-    <input id="lMail" type="email" required autocomplete="username" placeholder="Correo" class="w-full border rounded-lg p-2.5 text-sm">
+      <h1 class="text-2xl font-bold mt-2">AgroManager</h1><p class="text-sm text-gray-500">Ingresa con tu celular o correo</p></div>
+    <input id="lMail" type="text" inputmode="email" autocapitalize="none" autocorrect="off" required autocomplete="username" placeholder="Celular o correo" class="w-full border rounded-lg p-2.5 text-sm">
     <input id="lPass" type="password" required autocomplete="current-password" placeholder="Contraseña" class="w-full border rounded-lg p-2.5 text-sm">
     <p id="lErr" class="text-sm text-red-600 min-h-[1.25rem]"></p>
     <button id="lBtn" class="w-full bg-green-700 hover:bg-green-800 text-white font-semibold rounded-lg p-2.5">Entrar</button>
@@ -98,6 +98,7 @@ html.dark .sec{color:#94a3b8}
     <div class="p-4 border-t border-green-800 text-xs">
       <p id="who" class="font-semibold truncate"></p><p id="role" class="text-green-300 mb-2"></p>
       <button data-a="dark" class="block underline text-green-200 mb-1"><i class="fa-solid fa-moon dk mr-1"></i>Modo oscuro</button>
+      <button data-a="pass" class="block underline text-green-200 mb-1">Cambiar mi contraseña</button>
       <button id="swFinca" class="block underline text-green-200 mb-1">Administrar fincas</button>
       <button id="out" class="underline text-green-200">Cerrar sesión</button>
     </div>
@@ -148,7 +149,7 @@ html.dark .sec{color:#94a3b8}
 
 <script type="module">
 import {initializeApp,deleteApp} from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
-import {getAuth,signInWithEmailAndPassword,signOut,onAuthStateChanged,sendPasswordResetEmail,createUserWithEmailAndPassword} from "https://www.gstatic.com/firebasejs/10.8.0/firebase-auth.js";
+import {getAuth,signInWithEmailAndPassword,signOut,onAuthStateChanged,sendPasswordResetEmail,createUserWithEmailAndPassword,updatePassword,reauthenticateWithCredential,EmailAuthProvider} from "https://www.gstatic.com/firebasejs/10.8.0/firebase-auth.js";
 import {initializeFirestore,persistentLocalCache,persistentMultipleTabManager,getFirestore,collection,addDoc,onSnapshot,doc,setDoc,getDoc,updateDoc,deleteDoc,serverTimestamp,arrayUnion,arrayRemove,getDocs} from "https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js";
 
 const cfg={apiKey:"AIzaSyCg8A6JFLPQr0PykaFKsJZkmp6YFjxo66A",authDomain:"ganaderia-vv.firebaseapp.com",projectId:"ganaderia-vv",storageBucket:"ganaderia-vv.firebasestorage.app",messagingSenderId:"897110713954",appId:"1:897110713954:web:188dda5e64b4803376533b"};
@@ -160,6 +161,9 @@ let db;try{db=initializeFirestore(app,{localCache:persistentLocalCache({tabManag
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const hoy=()=>new Date(Date.now()-new Date().getTimezoneOffset()*6e4).toISOString().slice(0,10);
+const DOM='@cel.agromanager.app';   // correo interno para quienes entran con celular
+const toEmail=v=>{v=String(v||'').trim();if(v.includes('@'))return v;let d=v.replace(/\D/g,'');if(d.length===8)d='591'+d;return d.length>=10&&d.length<=15?d+DOM:''};
+const soloTel=e=>e&&e.endsWith(DOM)?e.slice(0,-DOM.length):'';
 const money=n=>M+Number(n||0).toLocaleString('es-ES',{minimumFractionDigits:2,maximumFractionDigits:2});
 
 // Esquema: [clave, etiqueta, tipo, opciones]. tipo: text|number|date|textarea|[lista]|'@coleccion'
@@ -194,11 +198,11 @@ const admin=()=>me&&me.rol==='admin';
 function toast(m,err){const t=$('toast');t.textContent=m;t.className='fixed bottom-24 md:bottom-4 inset-x-4 md:inset-x-auto md:right-4 mx-auto md:mx-0 max-w-sm z-[60] px-4 py-3 rounded-xl text-sm text-white shadow-lg text-center md:text-left '+(err?'bg-red-600':'bg-green-700');clearTimeout(toast.t);toast.t=setTimeout(()=>t.classList.add('hidden'),4500)}
 
 // ---------- AUTH ----------
-$('lForm').onsubmit=async e=>{e.preventDefault();$('lErr').textContent='';$('lBtn').disabled=true;
-  try{await signInWithEmailAndPassword(auth,$('lMail').value.trim(),$('lPass').value)}
+$('lForm').onsubmit=async e=>{e.preventDefault();$('lErr').textContent='';const em=toEmail($('lMail').value);if(!em){$('lErr').textContent='Escribe un celular válido o un correo.';return}$('lBtn').disabled=true;
+  try{await signInWithEmailAndPassword(auth,em,$('lPass').value)}
   catch(er){$('lErr').textContent=er.code==='auth/too-many-requests'?'Demasiados intentos. Espera unos minutos.':'Correo o contraseña incorrectos.'}
   $('lBtn').disabled=false};
-$('lReset').onclick=async()=>{const m=$('lMail').value.trim();if(!m){$('lErr').textContent='Escribe tu correo primero.';return}
+$('lReset').onclick=async()=>{const m=$('lMail').value.trim();if(!m){$('lErr').textContent='Escribe tu celular o correo primero.';return}if(!m.includes('@')){$('lErr').textContent='Con celular no se envía correo: pídele al administrador que te restablezca la clave.';return}
   try{await sendPasswordResetEmail(auth,m)}catch(e){}
   $('lErr').textContent='Si el correo existe, recibirás un enlace para restablecer tu contraseña.'};
 $('out').onclick=()=>signOut(auth);$('fOut').onclick=()=>signOut(auth);
@@ -341,8 +345,9 @@ function sheetQuick(){
 function sheetMore(){
   const it=Object.entries(NAV).filter(([k])=>MAS.includes(k)&&(k!=='usuarios'||admin()));
   openSheet(`<h3 class="text-lg font-bold mb-3">Más opciones</h3><div class="grid grid-cols-2 gap-3 mb-4">${it.map(([k,[l,i]])=>`<button data-tab="${k}" class="border rounded-2xl p-4 text-left"><i class="fa-solid fa-${i} text-green-700 text-xl"></i><p class="font-semibold mt-2 text-sm">${l}</p></button>`).join('')}</div>
-  <div class="border-t pt-3 text-sm space-y-1"><button data-a="dark" class="w-full text-left py-2.5"><i class="fa-solid fa-${dark()?'sun':'moon'} w-6 text-gray-500"></i>${dark()?'Modo claro':'Modo oscuro'}</button><button data-a="fincaSel" class="w-full text-left py-2.5"><i class="fa-solid fa-warehouse w-6 text-gray-500"></i>Cambiar de finca</button><button data-a="out2" class="w-full text-left py-2.5 text-red-600"><i class="fa-solid fa-right-from-bracket w-6"></i>Cerrar sesión</button></div>
+  <div class="border-t pt-3 text-sm space-y-1"><button data-a="dark" class="w-full text-left py-2.5"><i class="fa-solid fa-${dark()?'sun':'moon'} w-6 text-gray-500"></i>${dark()?'Modo claro':'Modo oscuro'}</button><button data-a="pass" class="w-full text-left py-2.5"><i class="fa-solid fa-key w-6 text-gray-500"></i>Cambiar mi contraseña</button><button data-a="fincaSel" class="w-full text-left py-2.5"><i class="fa-solid fa-warehouse w-6 text-gray-500"></i>Cambiar de finca</button><button data-a="out2" class="w-full text-left py-2.5 text-red-600"><i class="fa-solid fa-right-from-bracket w-6"></i>Cerrar sesión</button></div>
   <p class="text-xs text-gray-400 mt-3">${esc(me.nombre)} · ${admin()?'Superadministrador':'Operador (ver y registrar)'}</p>`)}
+function sheetPass(){openSheet(`<h3 class="text-lg font-bold mb-3">Cambiar mi contraseña</h3><form id="pForm" class="space-y-3"><input name="a" type="password" required autocomplete="current-password" placeholder="Contraseña actual" class="w-full border-2 rounded-xl p-3 text-base"><input name="n" type="password" required minlength="8" autocomplete="new-password" placeholder="Contraseña nueva (mín. 8)" class="w-full border-2 rounded-xl p-3 text-base"><p id="pErr" class="text-sm text-red-600 min-h-[1.25rem]"></p><button class="w-full bg-green-700 text-white font-semibold rounded-xl py-3">Guardar contraseña</button></form>`)}
 function sheetFinca(){
   openSheet(`<h3 class="text-lg font-bold mb-3">Tus fincas</h3><div class="space-y-2">${fincasAll.map(f=>`<button data-a="pick2" data-id="${esc(f.id)}" class="w-full text-left border rounded-2xl p-4 flex items-center gap-3 ${f.id===fid?'border-green-600 bg-green-50':''}"><i class="fa-solid fa-warehouse text-green-700"></i><b class="flex-1">${esc(f.nombre)}</b>${f.id===fid?'<i class="fa-solid fa-circle-check text-green-600"></i>':''}</button>`).join('')||'<p class="text-sm text-gray-500">No hay fincas.</p>'}</div><button data-a="fincas" class="w-full mt-3 text-sm underline text-gray-500">Administrar fincas</button>`)}
 function ficha(id){
@@ -364,13 +369,14 @@ function setTema(d){document.documentElement.classList.toggle('dark',d);try{loca
 
 // ---------- USUARIOS (solo admin) ----------
 function users(){
-  const rows=(st.usuarios||[]).map(u=>`<tr class="border-t"><td class="px-3 py-2">${esc(u.nombre)}</td><td class="px-3 py-2">${esc(u.email)}</td><td class="px-3 py-2 text-xs">${(st.fincas||[]).map(f=>`<label class="mr-3 whitespace-nowrap"><input type="checkbox" data-a="fin" data-id="${esc(u.id)}" data-f="${esc(f.id)}" ${(u.fincas||[]).includes(f.id)?'checked':''}> ${esc(f.nombre)}</label>`).join('')}</td><td class="px-3 py-2">${u.activo?'<span class="text-green-700 font-semibold">Activo</span>':'<span class="text-red-600 font-semibold">Desactivado</span>'}</td><td class="px-3 py-2 text-right whitespace-nowrap"><button data-a="tog" data-id="${esc(u.id)}" class="text-blue-600 mr-3">${u.activo?'Desactivar':'Activar'}</button><button data-a="rst" data-id="${esc(u.id)}" class="text-gray-600">Restablecer clave</button></td></tr>`).join('')||'<tr><td colspan="5" class="p-6 text-center text-gray-400">Aún no hay operadores.</td></tr>';
-  return `<section class="bg-white rounded-2xl border shadow-sm p-4 mb-6"><h3 class="font-bold mb-3">Crear operador</h3><form id="uForm" class="grid sm:grid-cols-4 gap-2"><input name="n" required maxlength="80" placeholder="Nombre" class="border rounded-lg p-2 text-sm"><input name="e" type="email" required placeholder="Correo" class="border rounded-lg p-2 text-sm"><input name="p" type="password" required minlength="8" placeholder="Contraseña (mín. 8)" class="border rounded-lg p-2 text-sm"><button class="bg-green-700 text-white rounded-lg text-sm font-semibold p-2">Crear usuario</button></form><p class="text-xs text-gray-500 mt-2">Los operadores pueden ver y registrar. Solo tú puedes editar y eliminar.</p></section>
-  <section class="bg-white rounded-2xl border shadow-sm p-4"><h3 class="font-bold mb-3">Usuarios</h3><div class="overflow-x-auto"><table class="w-full text-sm text-left"><thead class="bg-gray-50 text-xs text-gray-600"><tr><th class="px-3 py-2">Nombre</th><th class="px-3 py-2">Correo</th><th class="px-3 py-2">Fincas</th><th class="px-3 py-2">Estado</th><th></th></tr></thead><tbody>${rows}</tbody></table></div></section>`}
+  const rows=(st.usuarios||[]).map(u=>`<tr class="border-t"><td class="px-3 py-2">${esc(u.nombre)}</td><td class="px-3 py-2">${esc(u.telefono?"+"+u.telefono:u.email)}</td><td class="px-3 py-2 text-xs">${(st.fincas||[]).map(f=>`<label class="mr-3 whitespace-nowrap"><input type="checkbox" data-a="fin" data-id="${esc(u.id)}" data-f="${esc(f.id)}" ${(u.fincas||[]).includes(f.id)?'checked':''}> ${esc(f.nombre)}</label>`).join('')}</td><td class="px-3 py-2">${u.activo?'<span class="text-green-700 font-semibold">Activo</span>':'<span class="text-red-600 font-semibold">Desactivado</span>'}</td><td class="px-3 py-2 text-right whitespace-nowrap"><button data-a="tog" data-id="${esc(u.id)}" class="text-blue-600 mr-3">${u.activo?'Desactivar':'Activar'}</button><button data-a="rst" data-id="${esc(u.id)}" class="text-gray-600">Restablecer clave</button></td></tr>`).join('')||'<tr><td colspan="5" class="p-6 text-center text-gray-400">Aún no hay operadores.</td></tr>';
+  return `<section class="bg-white rounded-2xl border shadow-sm p-4 mb-6"><h3 class="font-bold mb-3">Crear operador</h3><form id="uForm" class="grid sm:grid-cols-4 gap-2"><input name="n" required maxlength="80" placeholder="Nombre" class="border rounded-lg p-2 text-sm"><input name="e" type="text" inputmode="email" autocapitalize="none" required placeholder="Celular o correo" class="border rounded-lg p-2 text-sm"><input name="p" type="password" required minlength="8" placeholder="Contraseña (mín. 8)" class="border rounded-lg p-2 text-sm"><button class="bg-green-700 text-white rounded-lg text-sm font-semibold p-2">Crear usuario</button></form><p class="text-xs text-gray-500 mt-2">Los operadores pueden ver y registrar. Solo tú puedes editar y eliminar. Con celular escribe solo los 8 dígitos (ej. 71234567).</p></section>
+  <section class="bg-white rounded-2xl border shadow-sm p-4"><h3 class="font-bold mb-3">Usuarios</h3><div class="overflow-x-auto"><table class="w-full text-sm text-left"><thead class="bg-gray-50 text-xs text-gray-600"><tr><th class="px-3 py-2">Nombre</th><th class="px-3 py-2">Celular / correo</th><th class="px-3 py-2">Fincas</th><th class="px-3 py-2">Estado</th><th></th></tr></thead><tbody>${rows}</tbody></table></div></section>`}
 async function crearUsuario(n,e,p){
+  const em=toEmail(e);if(!em)throw{code:'auth/invalid-email'};
   const sec=initializeApp(cfg,'sec'+Date.now());   // app secundaria: no cierra tu sesión
-  try{const a=getAuth(sec),cr=await createUserWithEmailAndPassword(a,e,p);
-    await setDoc(doc(db,'usuarios',cr.user.uid),{nombre:n,email:e,rol:'operador',activo:true,fincas:fid?[fid]:[],creadoEn:serverTimestamp()});
+  try{const a=getAuth(sec),cr=await createUserWithEmailAndPassword(a,em,p);
+    await setDoc(doc(db,'usuarios',cr.user.uid),{nombre:n,email:em,telefono:soloTel(em),rol:'operador',activo:true,fincas:fid?[fid]:[],creadoEn:serverTimestamp()});
     await signOut(a)}finally{await deleteApp(sec)}}
 
 // ---------- FORMULARIO: paso a paso al registrar, completo al editar ----------
@@ -444,6 +450,7 @@ document.addEventListener('click',async e=>{
     else if(a==='quick')sheetQuick();
     else if(a==='more')sheetMore();
     else if(a==='fincaSel')sheetFinca();
+    else if(a==='pass')sheetPass();
     else if(a==='closeSheet')closeSheet();
     else if(a==='dark'){setTema(!dark());closeSheet()}
     else if(a==='out2'){closeSheet();signOut(auth)}
@@ -460,14 +467,18 @@ document.addEventListener('click',async e=>{
     else if(a==='edit'&&admin())openForm(c,id);
     else if(a==='del'&&admin()&&confirm('¿Eliminar este registro? No se puede deshacer.')){const r=await commit(deleteDoc(dd(c,id)));toast(r==='pend'?'Eliminación guardada; se enviará cuando haya señal.':'Registro eliminado.')}
     else if(a==='tog'&&admin()){const u=st.usuarios.find(x=>x.id===id);await updateDoc(doc(db,'usuarios',id),{activo:!u.activo});toast('Usuario actualizado.')}
-    else if(a==='rst'&&admin()){const u=st.usuarios.find(x=>x.id===id);await sendPasswordResetEmail(auth,u.email);toast('Enlace de restablecimiento enviado a '+u.email)}
+    else if(a==='rst'&&admin()){const u=st.usuarios.find(x=>x.id===id);if(u.telefono)toast('Este usuario entra con celular y no recibe correo. Puede usar "Cambiar mi contraseña", o bórralo en Firebase > Authentication y créalo de nuevo.',1);else{await sendPasswordResetEmail(auth,u.email);toast('Enlace de restablecimiento enviado a '+u.email)}}
   }catch(er){toast('Acción rechazada ('+(er.code||er.message)+').',1)}
 });
 document.addEventListener('input',e=>{const c=e.target.dataset&&e.target.dataset.q;if(!c)return;F(c).q=e.target.value;const tb=$('tb_'+c);if(tb){tb.innerHTML=rowsHtml(c);$('n_'+c).textContent=cnt(c)}});
 document.addEventListener('submit',async e=>{
+  if(e.target.id==='pForm'){e.preventDefault();const f=new FormData(e.target),b=e.target.querySelector('button');b.disabled=true;
+    try{const u=auth.currentUser;await reauthenticateWithCredential(u,EmailAuthProvider.credential(u.email,f.get('a')));await updatePassword(u,f.get('n'));closeSheet();toast('Contraseña actualizada.')}
+    catch(er){$('pErr').textContent=['auth/wrong-password','auth/invalid-credential'].includes(er.code)?'La contraseña actual no es correcta.':er.code==='auth/weak-password'?'La nueva contraseña es muy débil.':'No se pudo cambiar ('+(er.code||er.message)+').'}
+    b.disabled=false;return}
   if(e.target.id!=='uForm')return;e.preventDefault();const f=new FormData(e.target),b=e.target.querySelector('button');b.disabled=true;
   try{await crearUsuario(f.get('n').trim(),f.get('e').trim(),f.get('p'));toast('Usuario creado.');e.target.reset()}
-  catch(er){toast(er.code==='auth/email-already-in-use'?'Ese correo ya existe.':'No se pudo crear ('+(er.code||er.message)+').',1)}
+  catch(er){toast(er.code==='auth/email-already-in-use'?'Ese celular o correo ya existe.':er.code==='auth/invalid-email'?'Escribe un celular válido o un correo.':'No se pudo crear ('+(er.code||er.message)+').',1)}
   b.disabled=false;
 });
 setTema(dark());
