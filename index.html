@@ -52,6 +52,15 @@ html.dark .pill.sel{background:#16a34a;color:#fff}
 html.dark .bn{color:#94a3b8}html.dark .bn.sel{color:#4ade80}
 html.dark .ig{background:#12301f;color:#4ade80}html.dark .ib{background:#14274a;color:#93c5fd}html.dark .ia{background:#3a2a0c;color:#fcd34d}html.dark .ir{background:#3b1519;color:#fca5a5}
 html.dark .shadow-sm{box-shadow:none}
+.act{display:flex;flex-direction:column;align-items:center;gap:8px;padding:16px 10px;border-radius:18px;color:#fff;font-weight:700;font-size:14px;text-align:center;background:linear-gradient(135deg,#16a34a,#15803d);box-shadow:0 4px 10px rgba(21,128,61,.28);position:relative;width:100%}
+.act .ico{background:rgba(255,255,255,.22);color:#fff}
+.act::after{content:'+';position:absolute;top:6px;right:11px;font-size:19px;font-weight:700;opacity:.9}
+.act:active{transform:scale(.96)}
+.kp-g{border-left:4px solid #16a34a!important}.kp-b{border-left:4px solid #3b82f6!important}.kp-a{border-left:4px solid #f59e0b!important}.kp-r{border-left:4px solid #dc2626!important}
+.kpi .ico{width:38px;height:38px;font-size:16px;border-radius:12px}
+.sec{font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#6b7280;margin:2px 2px 8px}
+html.dark .act{background:linear-gradient(135deg,#15803d,#166534);box-shadow:none}
+html.dark .sec{color:#94a3b8}
 #bnav{padding-bottom:calc(max(env(safe-area-inset-bottom),28px) + 10px)}
 @media(max-width:767px){#modal .sa,#sheet .sa{padding-bottom:calc(1rem + max(env(safe-area-inset-bottom),28px))}#fab{bottom:calc(4.5rem + max(env(safe-area-inset-bottom),28px) + 10px)}#view{padding-bottom:calc(8rem + max(env(safe-area-inset-bottom),28px))}#net{bottom:calc(4rem + max(env(safe-area-inset-bottom),28px) + 10px)}#toast{bottom:calc(5.5rem + max(env(safe-area-inset-bottom),28px) + 10px)}}
 </style>
@@ -306,17 +315,17 @@ function dash(){
   const al=alerts(),nr=al.filter(a=>a.l==='red').length,na=al.length-nr,regs=Object.keys(S).reduce((n,c)=>n+(st[c]||[]).filter(r=>r.fecha===h).length,0);
   const pt=st.potreros||[],gs=(st.animales||[]).map(a=>gdpA(a.nombre)).filter(x=>x!=null),gp=gs.length?(gs.reduce((x,y)=>x+y,0)/gs.length).toFixed(2)+' kg/d':'-';
   const nom=admin()?'':' '+esc(String(me.nombre).split(' ')[0]),fecha=new Date().toLocaleDateString('es-ES',{weekday:'long',day:'numeric',month:'long'}).replace(/^./,x=>x.toUpperCase());
-  const card=(i,k,l,v,c='')=>`<div class="bg-white rounded-2xl border shadow-sm p-4 flex items-center gap-3"><div class="ico ${k} shrink-0"><i class="fa-solid fa-${i}"></i></div><div class="min-w-0"><p class="text-xs text-gray-500 leading-tight">${l}</p><p class="text-xl font-black truncate ${c}">${v}</p></div></div>`;
+  const card=(i,k,l,v,c='')=>`<div class="bg-white rounded-2xl border shadow-sm p-3 flex items-center gap-2.5 kpi kp-${k[1]}"><div class="ico ${k} shrink-0"><i class="fa-solid fa-${i}"></i></div><div class="min-w-0"><p class="text-xs text-gray-500 leading-tight">${l}</p><p class="text-lg font-black leading-tight break-words ${c}">${v}</p></div></div>`;
   const acc=[['pesadas','weight-scale','ig','Registrar pesada'],['avancesGanado','syringe','ib','Vacuna o evento'],['finanzas','sack-dollar','ia','Ingreso o gasto'],['labores','seedling','ig','Labor agrícola']];
   return `<div class="grid lg:grid-cols-3 gap-4">
   <div class="lg:col-span-2 rounded-3xl p-5 text-white bg-gradient-to-br from-green-600 to-green-900 shadow-sm">
     <p class="text-sm text-green-100">${esc(fecha)}</p><h3 class="text-2xl font-black mt-0.5">${saludo()}${nom}</h3>
     <div class="flex flex-wrap gap-2 mt-3 text-xs font-semibold"><span class="px-3 py-1 rounded-full ${nr?'bg-red-500':'bg-white/20'}">${nr} urgente${nr===1?'':'s'}</span><span class="px-3 py-1 rounded-full bg-white/20">${na} próxima${na===1?'':'s'}</span><span class="px-3 py-1 rounded-full bg-white/20">${regs} registro${regs===1?'':'s'} hoy</span></div>
     <div class="mt-4 text-sm space-y-1.5">${al.length?'<p class="text-green-100 text-xs font-semibold uppercase tracking-wide">Hoy toca</p>'+al.slice(0,3).map(a=>`<p class="flex gap-2"><i class="fa-solid fa-${a.i} mt-1 opacity-80"></i><span>${esc(a.t)}</span></p>`).join(''):'<p class="flex gap-2"><i class="fa-solid fa-circle-check mt-1"></i><span>Todo en orden. No hay tareas pendientes.</span></p>'}</div></div>
+  <div class="lg:col-span-2"><p class="sec">Registrar datos</p><div class="grid grid-cols-2 sm:grid-cols-4 gap-3">${acc.map(([c,i,k,l])=>`<button data-a="new" data-c="${c}" class="act"><div class="ico"><i class="fa-solid fa-${i}"></i></div><span>${l}</span></button>`).join('')}</div></div>
   <div class="bg-white rounded-2xl border shadow-sm p-4 lg:col-start-3 lg:row-start-1 lg:row-span-4 lg:self-start"><div class="flex justify-between items-center mb-3"><h3 class="font-bold">Alertas</h3>${al.length?`<span class="text-xs font-bold px-2.5 py-0.5 rounded-full ${nr?'ir':'ia'}">${al.length}</span>`:''}</div>
     <div class="space-y-2">${al.map(a=>`<button data-tab="${a.tb}" class="al al-${a.l} w-full text-left"><i class="fa-solid fa-${a.l==='red'?'circle-exclamation':'triangle-exclamation'} mt-0.5"></i><span>${esc(a.t)}</span></button>`).join('')||'<div class="al al-green"><i class="fa-solid fa-circle-check mt-0.5"></i><span>Todo en orden. No hay alertas.</span></div>'}</div></div>
-  <div class="lg:col-span-2 grid grid-cols-2 sm:grid-cols-4 gap-3">${acc.map(([c,i,k,l])=>`<button data-a="new" data-c="${c}" class="bg-white border shadow-sm rounded-2xl p-4 flex flex-col items-center gap-2 text-center active:scale-95 transition"><div class="ico ${k}"><i class="fa-solid fa-${i}"></i></div><span class="text-sm font-semibold">${l}</span></button>`).join('')}</div>
-  <div class="lg:col-span-2 grid grid-cols-2 xl:grid-cols-3 gap-3">${card('cow','ig','Cabezas de ganado',cab)}${card('chart-line','ib','GDP promedio',gp)}${card('map-location-dot','ia','Potreros ocupados',pt.filter(p=>p.lote).length+' / '+pt.length)}${card('scale-balanced',bal>=0?'ig':'ir','Balance del mes',money(bal),bal>=0?'text-green-700':'text-red-600')}${card('coins','ia','Gasto / cabeza (mes)',cCab)}${card('seedling','ig','Gasto / ha (mes)',cHa)}</div>
+  <div class="lg:col-span-2"><p class="sec">Resultados del mes</p><div class="grid grid-cols-2 xl:grid-cols-3 gap-3">${card('cow','ig','Cabezas de ganado',cab)}${card('chart-line','ib','GDP promedio',gp)}${card('map-location-dot','ia','Potreros ocupados',pt.filter(p=>p.lote).length+' / '+pt.length)}${card('scale-balanced',bal>=0?'ig':'ir','Balance del mes',money(bal),bal>=0?'text-green-700':'text-red-600')}${card('coins','ia','Gasto / cabeza (mes)',cCab)}${card('seedling','ig','Gasto / ha (mes)',cHa)}</div></div>
   <div class="lg:col-span-2 bg-white rounded-2xl border shadow-sm p-4"><h3 class="font-bold mb-3">Ingresos y gastos (6 meses)</h3><div class="h-56"><canvas id="ch"></canvas></div></div></div>`}
 const chartOpts=()=>{const d=dark(),tc=d?'#94a3b8':'#6b7280',gc=d?'#2f3b52':'#eef0f3';return {responsive:true,maintainAspectRatio:false,plugins:{legend:{align:'end',labels:{color:tc,boxWidth:10,boxHeight:10,usePointStyle:true}}},scales:{y:{beginAtZero:true,grid:{color:gc},border:{display:false},ticks:{color:tc,callback:v=>v>=1000?v/1000+'k':v}},x:{grid:{display:false},ticks:{color:tc}}}}};
 function drawChart(){
@@ -328,7 +337,7 @@ const openSheet=h=>{$('sheetBody').innerHTML=h;$('sheet').classList.remove('hidd
 const closeSheet=()=>{$('sheet').classList.add('hidden');if(chartF){chartF.destroy();chartF=null}};
 function sheetQuick(){
   const q=[['pesadas','weight-scale','ig','Pesada'],['avancesGanado','syringe','ib','Vacuna o evento'],['finanzas','sack-dollar','ia','Ingreso o gasto'],['labores','seedling','ig','Labor agrícola'],['mantenimientos','wrench','ia','Mantenimiento'],['animales','tag','ib','Nuevo animal']];
-  openSheet(`<h3 class="text-lg font-bold mb-1">¿Qué quieres registrar?</h3><p class="text-xs text-gray-500 mb-4">Te guío paso a paso.</p><div class="grid grid-cols-2 gap-3">${q.map(([c,i,k,l])=>`<button data-a="new" data-c="${c}" class="border rounded-2xl p-4 flex items-center gap-3 text-left active:scale-95 transition"><div class="ico ${k} shrink-0"><i class="fa-solid fa-${i}"></i></div><span class="font-semibold text-sm">${l}</span></button>`).join('')}</div>`)}
+  openSheet(`<h3 class="text-lg font-bold mb-1">¿Qué quieres registrar?</h3><p class="text-xs text-gray-500 mb-4">Te guío paso a paso.</p><div class="grid grid-cols-2 gap-3">${q.map(([c,i,k,l])=>`<button data-a="new" data-c="${c}" class="act"><div class="ico"><i class="fa-solid fa-${i}"></i></div><span>${l}</span></button>`).join('')}</div>`)}
 function sheetMore(){
   const it=Object.entries(NAV).filter(([k])=>MAS.includes(k)&&(k!=='usuarios'||admin()));
   openSheet(`<h3 class="text-lg font-bold mb-3">Más opciones</h3><div class="grid grid-cols-2 gap-3 mb-4">${it.map(([k,[l,i]])=>`<button data-tab="${k}" class="border rounded-2xl p-4 text-left"><i class="fa-solid fa-${i} text-green-700 text-xl"></i><p class="font-semibold mt-2 text-sm">${l}</p></button>`).join('')}</div>
