@@ -7,9 +7,54 @@
 <script src="https://cdn.tailwindcss.com/3.4.17"></script>
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1"></script>
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-<style>.on{background:#16a34a}input,select,textarea{font-size:16px!important}</style>
+<script>try{if(localStorage.tema==='dark')document.documentElement.classList.add('dark')}catch(e){}</script>
+<style>
+.on{background:#16a34a}input,select,textarea{font-size:16px!important}
+body{background:#f3f4f6}
+@keyframes up{from{transform:translateY(36px);opacity:0}to{transform:none;opacity:1}}.up{animation:up .22s ease-out}
+.al{border-radius:14px;padding:10px 12px;display:flex;gap:10px;align-items:flex-start;font-size:14px}
+.al-red{background:#fef2f2;color:#991b1b;border-left:5px solid #dc2626}
+.al-amber{background:#fffbeb;color:#92400e;border-left:5px solid #f59e0b}
+.al-green{background:#f0fdf4;color:#166534;border-left:5px solid #16a34a}
+.opt{border:2px solid #e5e7eb;border-radius:14px;padding:14px 10px;text-align:center;font-weight:600;font-size:15px;background:#fff;width:100%}
+.opt.sel{border-color:#16a34a;background:#f0fdf4;color:#166534}
+.pill{padding:7px 14px;border-radius:999px;font-size:13px;font-weight:600;white-space:nowrap;background:#e5e7eb;color:#374151}
+.pill.sel{background:#15803d;color:#fff}
+.bn{flex:1;display:flex;flex-direction:column;align-items:center;gap:2px;padding:9px 0 8px;font-size:11px;color:#6b7280}
+.bn.sel{color:#15803d;font-weight:700}
+.ico{width:44px;height:44px;border-radius:14px;display:flex;align-items:center;justify-content:center;font-size:19px}
+.ig{background:#dcfce7;color:#15803d}.ib{background:#dbeafe;color:#1d4ed8}.ia{background:#fef3c7;color:#b45309}.ir{background:#fee2e2;color:#b91c1c}
+.ig,.ib,.ia,.ir{border-radius:999px}.ico.ig,.ico.ib,.ico.ia,.ico.ir{border-radius:14px}
+html.dark body{background:#0b1220;color:#e5e7eb}
+html.dark .bg-white{background:#172033}
+html.dark .bg-gray-100{background:#2a3548}
+html.dark .bg-gray-50{background:#1e2a3f}
+html.dark .bg-green-50{background:#12301f}
+html.dark .hover\:bg-gray-50:hover,html.dark .hover\:bg-gray-200:hover{background:#2a3548}
+html.dark .hover\:bg-green-50:hover{background:#12301f}
+html.dark .text-gray-800{color:#e5e7eb}
+html.dark .text-gray-700{color:#cbd5e1}
+html.dark .text-gray-600,html.dark .text-gray-500{color:#94a3b8}
+html.dark .text-gray-400{color:#64748b}
+html.dark .text-green-700{color:#4ade80}html.dark .text-red-600{color:#f87171}
+html.dark .border,html.dark .border-t,html.dark .border-b{border-color:#2f3b52}
+html.dark .border-green-600{border-color:#16a34a}
+html.dark .divide-y>*{border-color:#2f3b52}
+html.dark .bg-gray-300{background:#475569}
+html.dark input,html.dark select,html.dark textarea{background:#0f172a;color:#e5e7eb;border-color:#3b4a66}
+html.dark .al-red{background:#3b1519;color:#fecaca}
+html.dark .al-amber{background:#3a2a0c;color:#fde68a}
+html.dark .al-green{background:#10301f;color:#bbf7d0}
+html.dark .opt{background:#0f172a;border-color:#3b4a66;color:#e5e7eb}
+html.dark .opt.sel{background:#12301f;border-color:#22c55e;color:#bbf7d0}
+html.dark .pill{background:#2a3548;color:#cbd5e1}
+html.dark .pill.sel{background:#16a34a;color:#fff}
+html.dark .bn{color:#94a3b8}html.dark .bn.sel{color:#4ade80}
+html.dark .ig{background:#12301f;color:#4ade80}html.dark .ib{background:#14274a;color:#93c5fd}html.dark .ia{background:#3a2a0c;color:#fcd34d}html.dark .ir{background:#3b1519;color:#fca5a5}
+html.dark .shadow-sm{box-shadow:none}
+</style>
 </head>
-<body class="bg-gray-100 text-gray-800 min-h-screen">
+<body class="text-gray-800 min-h-screen">
 
 <!-- LOGIN -->
 <div id="login" class="min-h-screen flex items-center justify-center p-4">
@@ -33,39 +78,62 @@
 
 <!-- APP -->
 <div id="app" class="hidden md:flex min-h-screen">
-  <div class="md:hidden bg-green-900 text-white p-3 flex justify-between items-center">
-    <b><i class="fa-solid fa-tractor mr-2"></i>AgroManager</b>
-    <button id="burger" class="text-xl"><i class="fa-solid fa-bars"></i></button>
-  </div>
   <aside id="side" class="hidden md:flex md:w-60 shrink-0 bg-green-900 text-white flex-col justify-between md:min-h-screen">
     <div>
-      <div class="p-5 border-b border-green-800"><b class="text-lg">AgroManager</b><p id="fn" class="text-xs text-green-300 truncate"></p></div>
+      <div class="p-5 border-b border-green-800"><b class="text-lg"><i class="fa-solid fa-tractor mr-2"></i>AgroManager</b>
+        <button data-a="fincaSel" class="block mt-1 text-xs text-green-300 max-w-full text-left truncate"><i class="fa-solid fa-warehouse mr-1"></i><span id="fn"></span> <i class="fa-solid fa-chevron-down text-[10px]"></i></button></div>
       <nav id="nav" class="p-3 space-y-1 text-sm"></nav>
     </div>
     <div class="p-4 border-t border-green-800 text-xs">
-      <p id="who" class="font-semibold truncate"></p><p id="role" class="text-green-300 mb-2"></p><button id="swFinca" class="block underline text-green-200 mb-1">Cambiar finca</button>
+      <p id="who" class="font-semibold truncate"></p><p id="role" class="text-green-300 mb-2"></p>
+      <button data-a="dark" class="block underline text-green-200 mb-1"><i class="fa-solid fa-moon dk mr-1"></i>Modo oscuro</button>
+      <button id="swFinca" class="block underline text-green-200 mb-1">Administrar fincas</button>
       <button id="out" class="underline text-green-200">Cerrar sesión</button>
     </div>
   </aside>
-  <main class="flex-1 min-w-0 h-screen overflow-y-auto">
-    <header class="bg-white border-b px-6 py-4 sticky top-0 z-10"><h2 id="title" class="text-xl font-bold"></h2></header>
-    <div id="view" class="p-4 md:p-6"></div>
+  <main class="flex-1 min-w-0 md:h-screen md:overflow-y-auto">
+    <header class="bg-white border-b px-4 md:px-6 py-3 sticky top-0 z-10 flex items-center justify-between gap-3">
+      <div class="min-w-0"><h2 id="title" class="text-lg md:text-xl font-bold truncate"></h2>
+        <button data-a="fincaSel" class="md:hidden text-xs text-green-700 font-semibold flex items-center gap-1 max-w-full"><i class="fa-solid fa-warehouse"></i><span id="fn2" class="truncate"></span><i class="fa-solid fa-chevron-down text-[10px]"></i></button></div>
+      <button data-a="dark" class="w-10 h-10 rounded-full bg-gray-100 text-gray-600 shrink-0" title="Modo oscuro"><i class="fa-solid fa-moon dk"></i></button>
+    </header>
+    <div id="view" class="p-4 md:p-6 pb-28 md:pb-6"></div>
   </main>
+  <button id="fab" data-a="quick" title="Registrar" class="fixed right-4 bottom-20 md:bottom-6 md:right-6 z-30 w-14 h-14 rounded-full bg-green-600 hover:bg-green-700 text-white text-2xl shadow-xl active:scale-95"><i class="fa-solid fa-plus"></i></button>
+  <nav id="bnav" class="md:hidden fixed bottom-0 inset-x-0 z-30 bg-white border-t flex">
+    <button data-tab="dashboard" class="bn"><i class="fa-solid fa-house text-lg"></i>Inicio</button>
+    <button data-tab="ganaderia" class="bn"><i class="fa-solid fa-cow text-lg"></i>Ganadería</button>
+    <button data-tab="agricultura" class="bn"><i class="fa-solid fa-seedling text-lg"></i>Agricultura</button>
+    <button data-tab="finanzas" class="bn"><i class="fa-solid fa-hand-holding-dollar text-lg"></i>Finanzas</button>
+    <button data-a="more" class="bn"><i class="fa-solid fa-ellipsis text-lg"></i>Más</button>
+  </nav>
 </div>
 
-<!-- MODAL GENÉRICO -->
-<div id="modal" class="fixed inset-0 bg-black/50 z-50 hidden flex items-center justify-center p-4">
-  <form id="mForm" class="bg-white rounded-2xl w-full max-w-md p-6 space-y-3 shadow-2xl max-h-[90vh] overflow-y-auto">
-    <h3 id="mTitle" class="text-lg font-bold border-b pb-2"></h3>
-    <div id="mFields" class="space-y-3"></div>
-    <div class="flex justify-end gap-2 pt-3 border-t">
-      <button type="button" id="mCancel" class="px-4 py-2 bg-gray-100 rounded-lg text-sm font-semibold">Cancelar</button>
-      <button id="mSave" class="px-4 py-2 bg-green-700 text-white rounded-lg text-sm font-semibold">Guardar</button>
+<!-- HOJA INFERIOR (menú Más, fincas, registro rápido, ficha) -->
+<div id="sheet" class="fixed inset-0 z-50 hidden flex items-end md:items-center justify-center md:p-4">
+  <div data-a="closeSheet" class="absolute inset-0 bg-black/50"></div>
+  <div class="relative bg-white w-full md:max-w-lg rounded-t-3xl md:rounded-2xl shadow-2xl max-h-[88vh] overflow-y-auto p-5 up">
+    <div class="w-10 h-1.5 bg-gray-300 rounded-full mx-auto mb-4 md:hidden"></div>
+    <div id="sheetBody"></div>
+  </div>
+</div>
+
+<!-- FORMULARIO (paso a paso) -->
+<div id="modal" class="fixed inset-0 bg-black/50 z-[55] hidden flex items-end md:items-center justify-center md:p-4">
+  <form id="mForm" class="bg-white w-full md:max-w-md rounded-t-3xl md:rounded-2xl shadow-2xl max-h-[92vh] flex flex-col up">
+    <div class="px-5 pt-5 pb-3">
+      <div class="flex justify-between items-center gap-3"><h3 id="mTitle" class="text-base font-bold"></h3><span id="mStep" class="text-xs text-gray-500 whitespace-nowrap"></span></div>
+      <div id="mBar" class="h-1.5 rounded bg-gray-100 mt-3 overflow-hidden"><div id="mFill" class="h-full bg-green-600 transition-all" style="width:0"></div></div>
+    </div>
+    <div id="mFields" class="px-5 py-2 overflow-y-auto flex-1"></div>
+    <div class="flex justify-between gap-2 p-4 border-t">
+      <button type="button" id="mCancel" class="px-5 py-3 bg-gray-100 rounded-xl text-sm font-semibold">Cancelar</button>
+      <div class="flex gap-2"><button type="button" id="mNext" class="px-6 py-3 bg-green-700 text-white rounded-xl text-sm font-semibold">Siguiente</button><button id="mSave" class="px-6 py-3 bg-green-700 text-white rounded-xl text-sm font-semibold">Guardar</button></div>
     </div>
   </form>
 </div>
-<div id="net" class="hidden fixed bottom-0 inset-x-0 z-[70] bg-amber-500 text-white text-center text-xs font-semibold py-1.5 px-3"></div>
-<div id="toast" class="fixed bottom-4 right-4 z-[60] hidden px-4 py-2 rounded-lg text-sm text-white shadow-lg"></div>
+<div id="net" class="hidden fixed bottom-16 md:bottom-0 inset-x-0 z-[70] bg-amber-500 text-white text-center text-xs font-semibold py-1.5 px-3"></div>
+<div id="toast" class="fixed z-[60] hidden"></div>
 
 <script type="module">
 import {initializeApp,deleteApp} from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
@@ -98,17 +166,21 @@ inventario:{t:'Inventario de insumos',f:[['nombre','Producto','text'],['categori
 finanzas:{t:'Movimientos financieros',f:[['fecha','Fecha','date'],['tipo','Tipo',['Ingreso','Gasto']],['categoria','Categoría',['Venta de ganado','Venta de leche','Venta de cosecha','Insumos / semillas','Mantenimiento','Salarios','Otros']],['destino','Destino (para costos)',['General','Ganadería','Agricultura']],['descripcion','Descripción','text'],['monto','Monto','number',{min:0.01,step:0.01}]]}
 };
 const SEC={ganaderia:['lotesGanado','animales','pesadas','avancesGanado'],potreros:['potreros'],agricultura:['cultivos','labores'],maquinaria:['maquinaria','mantenimientos'],inventario:['inventario'],finanzas:['finanzas']};
-const NAV={dashboard:['Dashboard','chart-pie'],ganaderia:['Ganadería','cow'],potreros:['Potreros','map-location-dot'],agricultura:['Agricultura','seedling'],maquinaria:['Maquinaria','tractor'],inventario:['Inventario','boxes-stacked'],finanzas:['Finanzas','hand-holding-dollar'],usuarios:['Usuarios','users-gear']};
+const NAV={dashboard:['Inicio','house'],ganaderia:['Ganadería','cow'],potreros:['Potreros','map-location-dot'],agricultura:['Agricultura','seedling'],maquinaria:['Maquinaria','tractor'],inventario:['Inventario','boxes-stacked'],finanzas:['Finanzas','hand-holding-dollar'],usuarios:['Usuarios','users-gear']};
+const MAS=['potreros','maquinaria','inventario','usuarios'];                       // pestañas dentro de "Más"
+const SH={lotesGanado:'Lotes',animales:'Animales',pesadas:'Pesadas',avancesGanado:'Eventos',cultivos:'Parcelas',labores:'Labores',maquinaria:'Equipos',mantenimientos:'Mantenimientos'};
+const CH={lotesGanado:'proposito',animales:'estado',avancesGanado:'tipo',labores:'tipo',maquinaria:'estado',mantenimientos:'tipo',inventario:'categoria',finanzas:'tipo'};   // filtro rápido por columna
 
 const pend={};
 function netUI(){const b=$('net'),n=Object.values(pend).some(Boolean),off=!navigator.onLine;b.classList.toggle('hidden',!(off||n));b.textContent=off?'Sin conexión: tus registros se guardan en el teléfono y se envían al volver la señal.':'Enviando cambios pendientes…'}
 addEventListener('online',netUI);addEventListener('offline',netUI);
 async function commit(p){let late=false;const t=new Promise(r=>setTimeout(()=>{late=true;r('pend')},6000));p.catch(er=>{if(late)toast('No se pudo sincronizar ('+(er.code||er.message)+').',1)});return Promise.race([p,t])}
-let me=null,tab='dashboard',st={},unsub=[],editing=null,chartI=null,fid=null,fincasAll=[];
+let me=null,tab='dashboard',st={},unsub=[],editing=null,chartI=null,chartF=null,fid=null,fincasAll=[],subI={},flt={};
+const F=c=>flt[c]??=({q:'',chip:''});
 const cc=c=>collection(db,'fincas',fid,c),dd=(c,id)=>doc(db,'fincas',fid,c,id);
 const admin=()=>me&&me.rol==='admin';
 
-function toast(m,err){const t=$('toast');t.textContent=m;t.className='fixed bottom-4 right-4 z-[60] px-4 py-2 rounded-lg text-sm text-white shadow-lg '+(err?'bg-red-600':'bg-green-700');setTimeout(()=>t.classList.add('hidden'),4500)}
+function toast(m,err){const t=$('toast');t.textContent=m;t.className='fixed bottom-24 md:bottom-4 inset-x-4 md:inset-x-auto md:right-4 mx-auto md:mx-0 max-w-sm z-[60] px-4 py-3 rounded-xl text-sm text-white shadow-lg text-center md:text-left '+(err?'bg-red-600':'bg-green-700');clearTimeout(toast.t);toast.t=setTimeout(()=>t.classList.add('hidden'),4500)}
 
 // ---------- AUTH ----------
 $('lForm').onsubmit=async e=>{e.preventDefault();$('lErr').textContent='';$('lBtn').disabled=true;
@@ -121,7 +193,6 @@ $('lReset').onclick=async()=>{const m=$('lMail').value.trim();if(!m){$('lErr').t
 $('out').onclick=()=>signOut(auth);$('fOut').onclick=()=>signOut(auth);
 $('swFinca').onclick=()=>{unsub.forEach(f=>f());unsub=[];st={};fid=null;showFincas()};
 $('fForm').onsubmit=async e=>{e.preventDefault();if(!admin())return;try{await addDoc(collection(db,'fincas'),{nombre:$('fName').value.trim(),creadoEn:serverTimestamp()});$('fName').value='';showFincas()}catch(er){toast('No se pudo crear ('+(er.code||er.message)+').',1)}};
-$('burger').onclick=()=>$('side').classList.toggle('hidden');
 
 onAuthStateChanged(auth,async u=>{
   unsub.forEach(f=>f());unsub=[];st={};me=null;fid=null;$('fincas').classList.add('hidden');
@@ -152,9 +223,9 @@ async function showFincas(){
 function start(id){
 fid=id;$('fincas').classList.add('hidden');
   $('login').classList.add('hidden');$('app').classList.remove('hidden');$('app').classList.add('md:flex');
-  $('who').textContent=me.nombre;$('fn').textContent=(fincasAll.find(f=>f.id===fid)||{}).nombre||'';$('role').textContent=admin()?'Superadministrador':'Operador (ver y registrar)';
+  $('who').textContent=me.nombre;$('fn').textContent=$('fn2').textContent=(fincasAll.find(f=>f.id===fid)||{}).nombre||'';$('role').textContent=admin()?'Superadministrador':'Operador (ver y registrar)';
   $('nav').innerHTML=Object.entries(NAV).filter(([k])=>k!=='usuarios'||admin()).map(([k,[l,i]])=>`<button data-tab="${k}" class="nb w-full text-left flex items-center gap-3 px-4 py-2.5 rounded-lg hover:bg-green-800"><i class="fa-solid fa-${i} w-5 text-center"></i>${l}</button>`).join('');
-  tab='dashboard';
+  tab='dashboard';subI={};flt={};
   const sub=(q,c)=>unsub.push(onSnapshot(q,{includeMetadataChanges:true},s=>{pend[c]=s.metadata.hasPendingWrites;st[c]=s.docs.map(d=>({id:d.id,...d.data()}));render();netUI()},e=>toast('Sin acceso a '+c+' ('+e.code+')',1)));
 Object.keys(S).forEach(c=>sub(cc(c),c));
 if(admin())['usuarios','fincas'].forEach(c=>sub(collection(db,c),c));
@@ -165,11 +236,18 @@ if(admin())['usuarios','fincas'].forEach(c=>sub(collection(db,c),c));
 const sorted=c=>[...(st[c]||[])].sort((a,b)=>(b.fecha||'').localeCompare(a.fecha||'')||(a.nombre||'').localeCompare(b.nombre||''));
 function render(){
   if(!me)return;
+  const ae=document.activeElement,qk=ae&&ae.dataset&&ae.dataset.q,sp=qk?ae.selectionStart:0;
   document.querySelectorAll('.nb').forEach(b=>b.classList.toggle('on',b.dataset.tab===tab));
+  document.querySelectorAll('.bn').forEach(b=>b.classList.toggle('sel',b.dataset.tab===tab||(b.dataset.a==='more'&&MAS.includes(tab))));
   $('title').textContent=NAV[tab][0];
-  $('view').innerHTML=tab==='dashboard'?dash():tab==='usuarios'?users():SEC[tab].map(table).join('')+(tab==='finanzas'&&admin()?byUser():'');
+  $('view').innerHTML=tab==='dashboard'?dash():tab==='usuarios'?users():secView();
   if(tab==='dashboard')drawChart();
+  if(qk){const n=document.querySelector('[data-q="'+qk+'"]');if(n){n.focus();try{n.setSelectionRange(sp,sp)}catch(e){}}}
 }
+function secView(){
+  const cs=SEC[tab],i=Math.min(subI[tab]||0,cs.length-1);
+  const pills=cs.length>1?`<div class="flex gap-2 overflow-x-auto pb-3 -mx-1 px-1">${cs.map((c,j)=>`<button data-a="sub" data-i="${j}" class="pill ${j===i?'sel':''}">${SH[c]||S[c].t} <span class="opacity-70">${(st[c]||[]).length}</span></button>`).join('')}</div>`:'';
+  return pills+table(cs[i])+(tab==='finanzas'&&admin()?byUser():'')}
 function fmt(f,v,r){
   if(f[0]==='monto'||f[0]==='costo'){const c=r.tipo==='Ingreso'?'text-green-700':r.tipo==='Gasto'?'text-red-600':'';return `<b class="${c}">${money(v)}</b>`}
   return esc(v||'-')}
@@ -179,11 +257,20 @@ const potEstado=r=>{if(r.lote&&r.fechaIngreso){const d=dias(r.fechaIngreso,hoy()
   if(!r.lote&&r.fechaSalida){const d=dias(r.fechaSalida,hoy()),p=Number(r.diasDescanso)||0;return d>=p?'<b class="text-green-700">Listo para pastoreo</b>':`Descansando ${d}/${p} días`}
   return r.lote?'Ocupado':'Libre'};
 const X={pesadas:[['GDP (kg/día)',gdp]],potreros:[['Estado',potEstado]]};
+const match=(c,r)=>{const f=F(c),k=CH[c];if(f.chip&&k&&r[k]!==f.chip)return false;const q=(f.q||'').trim().toLowerCase();if(!q)return true;
+  return S[c].f.some(([k2])=>String(r[k2]??'').toLowerCase().includes(q))||String(r.creadoPorNombre||'').toLowerCase().includes(q)};
+const cnt=c=>{const n=sorted(c).filter(r=>match(c,r)).length,t=(st[c]||[]).length;return n===t?`${t} registro${t===1?'':'s'}`:`${n} de ${t} registros`};
+function rowsHtml(c){
+  const s=S[c],a=admin(),xs=X[c]||[],all=(st[c]||[]).length,rows=sorted(c).filter(r=>match(c,r));
+  return rows.map(r=>`<tr class="border-t hover:bg-gray-50">${s.f.map(f=>`<td class="px-3 py-2">${c==='animales'&&f[0]==='nombre'?`<button data-a="ficha" data-id="${esc(r.id)}" class="text-green-700 font-bold underline">${esc(r.nombre||'-')}</button>`:fmt(f,r[f[0]],r)}</td>`).join('')}${xs.map(x=>`<td class="px-3 py-2">${x[1](r)}</td>`).join('')}<td class="px-3 py-2 text-xs text-gray-500">${esc(r.creadoPorNombre)}</td>${a?`<td class="px-3 py-2 text-right whitespace-nowrap"><button data-a="edit" data-c="${c}" data-id="${esc(r.id)}" class="text-blue-600 mr-3" title="Editar"><i class="fa-solid fa-pen"></i></button><button data-a="del" data-c="${c}" data-id="${esc(r.id)}" class="text-red-600" title="Eliminar"><i class="fa-solid fa-trash-can"></i></button></td>`:''}</tr>`).join('')
+   ||`<tr><td colspan="12" class="p-6 text-center text-gray-400">${all?'Sin resultados para tu búsqueda.':'Aún no hay registros. Toca "Registrar" para agregar el primero.'}</td></tr>`}
 function table(c){
-  const s=S[c],rows=sorted(c),a=admin(),xs=X[c]||[];
+  const s=S[c],a=admin(),xs=X[c]||[],k=CH[c],opts=k?s.f.find(f=>f[0]===k)[2]:null;
   const th=s.f.map(f=>`<th class="px-3 py-2">${esc(f[1])}</th>`).join('')+xs.map(x=>`<th class="px-3 py-2">${esc(x[0])}</th>`).join('')+'<th class="px-3 py-2">Registrado por</th>'+(a?'<th></th>':'');
-  const tr=rows.map(r=>`<tr class="border-t hover:bg-gray-50">${s.f.map(f=>`<td class="px-3 py-2">${fmt(f,r[f[0]],r)}</td>`).join('')}${xs.map(x=>`<td class="px-3 py-2">${x[1](r)}</td>`).join('')}<td class="px-3 py-2 text-xs text-gray-500">${esc(r.creadoPorNombre)}</td>${a?`<td class="px-3 py-2 text-right whitespace-nowrap"><button data-a="edit" data-c="${c}" data-id="${esc(r.id)}" class="text-blue-600 mr-3" title="Editar"><i class="fa-solid fa-pen"></i></button><button data-a="del" data-c="${c}" data-id="${esc(r.id)}" class="text-red-600" title="Eliminar"><i class="fa-solid fa-trash-can"></i></button></td>`:''}</tr>`).join('')||`<tr><td colspan="12" class="p-6 text-center text-gray-400">Aún no hay registros. Usa "Registrar" para agregar el primero.</td></tr>`;
-  return `<section class="bg-white rounded-2xl border shadow-sm p-4 mb-6"><div class="flex justify-between items-center mb-3"><h3 class="font-bold">${s.t}</h3><div class="flex gap-2"><button data-a="csv" data-c="${c}" class="bg-gray-100 hover:bg-gray-200 text-gray-700 text-sm font-semibold px-3 py-1.5 rounded-lg" title="Exportar a Excel (CSV)"><i class="fa-solid fa-file-csv mr-1"></i>Excel</button><button data-a="new" data-c="${c}" class="bg-green-700 hover:bg-green-800 text-white text-sm font-semibold px-3 py-1.5 rounded-lg"><i class="fa-solid fa-plus mr-1"></i>Registrar</button></div></div><div class="overflow-x-auto"><table class="w-full text-sm text-left"><thead class="bg-gray-50 text-xs text-gray-600"><tr>${th}</tr></thead><tbody>${tr}</tbody></table></div></section>`}
+  const chips=opts?`<div class="flex gap-2 overflow-x-auto pb-3 -mx-1 px-1">${['',...opts].map(v=>`<button data-a="chip" data-c="${c}" data-v="${esc(v)}" class="pill ${(F(c).chip||'')===v?'sel':''}">${v?esc(v):'Todos'}</button>`).join('')}</div>`:'';
+  return `<section class="bg-white rounded-2xl border shadow-sm p-4 mb-6"><div class="flex justify-between items-center mb-3 gap-2"><h3 class="font-bold">${s.t}</h3><div class="flex gap-2"><button data-a="csv" data-c="${c}" class="bg-gray-100 hover:bg-gray-200 text-gray-700 text-sm font-semibold px-3 py-2 rounded-xl" title="Exportar a Excel (CSV)"><i class="fa-solid fa-file-csv mr-1"></i>Excel</button><button data-a="new" data-c="${c}" class="bg-green-700 hover:bg-green-800 text-white text-sm font-semibold px-4 py-2 rounded-xl"><i class="fa-solid fa-plus mr-1"></i>Registrar</button></div></div>
+  <div class="relative mb-3"><i class="fa-solid fa-magnifying-glass absolute left-3 top-1/2 -translate-y-1/2 text-gray-400"></i><input data-q="${c}" type="search" value="${esc(F(c).q)}" placeholder="Buscar en ${esc(s.t.toLowerCase())}…" class="w-full border rounded-xl py-2.5 pl-9 pr-3 text-sm"></div>${chips}
+  <div class="overflow-x-auto"><table class="w-full text-sm text-left"><thead class="bg-gray-50 text-xs text-gray-600"><tr>${th}</tr></thead><tbody id="tb_${c}">${rowsHtml(c)}</tbody></table></div><p id="n_${c}" class="text-xs text-gray-400 mt-2">${cnt(c)}</p></section>`}
 
 function exportCsv(c){
   const s=S[c],q=v=>{v=String(v??'');if(/^[=+\-@]/.test(v))v="'"+v;return '"'+v.replace(/"/g,'""')+'"'};
@@ -197,22 +284,72 @@ function byUser(){
 
 const sumT=(a,t)=>a.filter(f=>f.tipo===t).reduce((x,f)=>x+(Number(f.monto)||0),0);
 const meses=()=>{const a=[],d=new Date();for(let i=5;i>=0;i--){const x=new Date(d.getFullYear(),d.getMonth()-i,1);a.push(x.getFullYear()+'-'+String(x.getMonth()+1).padStart(2,'0'))}return a};
-function dash(){
-  const g=st.lotesGanado||[],mq=st.maquinaria||[],fin=(st.finanzas||[]).filter(f=>(f.fecha||'').startsWith(hoy().slice(0,7)));
-  const bal=sumT(fin,'Ingreso')-sumT(fin,'Gasto'),cab=g.reduce((x,l)=>x+(Number(l.cantidad)||0),0),ha=(st.cultivos||[]).reduce((x,l)=>x+(Number(l.area)||0),0),gG=fin.filter(f=>f.destino==='Ganadería'),gA=fin.filter(f=>f.destino==='Agricultura'),cCab=cab?money(sumT(gG,'Gasto')/cab):'-',cHa=ha?money(sumT(gA,'Gasto')/ha):'-',lim=new Date(Date.now()+15*864e5).toISOString().slice(0,10),al=[];
-  (st.inventario||[]).filter(i=>Number(i.stock)<=Number(i.minimo)).forEach(i=>al.push(['red',`Stock bajo: ${i.nombre} (${i.stock} ${i.unidad}, mín. ${i.minimo})`]));
-  mq.filter(m=>m.estado!=='Operativo').forEach(m=>al.push(['amber',`${m.nombre}: ${m.estado}`]));
+const dark=()=>document.documentElement.classList.contains('dark');
+const saludo=()=>{const h=new Date().getHours();return h<12?'Buenos días':h<19?'Buenas tardes':'Buenas noches'};
+const gdpA=n=>{const ps=(st.pesadas||[]).filter(p=>p.animal===n&&p.fecha).sort((x,y)=>x.fecha.localeCompare(y.fecha));if(ps.length<2)return null;const d=dias(ps[0].fecha,ps[ps.length-1].fecha);return d>0?(Number(ps[ps.length-1].peso)-Number(ps[0].peso))/d:null};
+function alerts(){
+  const al=[],h=hoy(),lim=new Date(Date.now()+15*864e5).toISOString().slice(0,10);
+  const R=(i,t,tb)=>al.push({l:'red',i,t,tb}),A=(i,t,tb)=>al.push({l:'amber',i,t,tb});
+  (st.inventario||[]).filter(i=>Number(i.stock)<=Number(i.minimo)).forEach(i=>R('boxes-stacked',`Stock bajo: ${i.nombre} (${i.stock} ${i.unidad}, mín. ${i.minimo})`,'inventario'));
+  (st.maquinaria||[]).filter(m=>m.estado!=='Operativo').forEach(m=>(m.estado==='Requiere reparación'?R:A)('tractor',`${m.nombre}: ${m.estado}`,'maquinaria'));
   const last={};(st.mantenimientos||[]).forEach(m=>{if(!last[m.equipo]||m.fecha>last[m.equipo].fecha)last[m.equipo]=m});
-  Object.values(last).filter(m=>m.proxFecha&&m.proxFecha<=lim).forEach(m=>al.push(['amber',`Service de ${m.equipo}: ${m.proxFecha}`]));
-  (st.potreros||[]).filter(p=>p.lote&&p.fechaIngreso&&dias(p.fechaIngreso,hoy())>=(Number(p.diasPastoreo)||0)).forEach(p=>al.push(['amber',`Mover el lote ${p.lote} del potrero ${p.nombre}`]));
-  (st.cultivos||[]).filter(c=>c.fechaEst&&c.fechaEst<=lim).forEach(c=>al.push(['amber',`Cosecha de ${c.nombre}: ${c.fechaEst}`]));
-  const card=(l,v,c='')=>`<div class="bg-white rounded-2xl border shadow-sm p-5"><p class="text-xs text-gray-500">${l}</p><p class="text-3xl font-black mt-1 ${c}">${v}</p></div>`;
-  return `<div class="grid grid-cols-2 lg:grid-cols-3 gap-4 mb-6">${card('Cabezas de ganado',cab)}${card('Parcelas',(st.cultivos||[]).length)}${card('Equipos operativos',mq.filter(m=>m.estado==='Operativo').length+' / '+mq.length)}${card('Balance del mes',money(bal),bal>=0?'text-green-700':'text-red-600')}${card('Gasto por cabeza (mes)',cCab)}${card('Gasto por hectárea (mes)',cHa)}</div>
-  <div class="grid lg:grid-cols-3 gap-6"><div class="lg:col-span-2 bg-white rounded-2xl border shadow-sm p-5"><h3 class="font-bold mb-3">Ingresos y gastos, últimos 6 meses</h3><div class="h-64"><canvas id="ch"></canvas></div></div>
-  <div class="bg-white rounded-2xl border shadow-sm p-5"><h3 class="font-bold mb-3">Alertas</h3><div class="space-y-2 text-sm">${al.map(([c,t])=>`<p class="p-2 rounded border-l-4 ${c==='red'?'bg-red-50 border-red-500 text-red-800':'bg-amber-50 border-amber-500 text-amber-800'}">${esc(t)}</p>`).join('')||'<p class="text-gray-400">Sin alertas.</p>'}</div></div></div>`}
+  Object.values(last).filter(m=>m.proxFecha&&m.proxFecha<=lim).forEach(m=>(m.proxFecha<h?R:A)('wrench',`Service de ${m.equipo}: ${m.proxFecha}${m.proxFecha<h?' (vencido)':''}`,'maquinaria'));
+  (st.potreros||[]).filter(p=>p.lote&&p.fechaIngreso&&dias(p.fechaIngreso,h)>=(Number(p.diasPastoreo)||0)).forEach(p=>{const d=dias(p.fechaIngreso,h)-(Number(p.diasPastoreo)||0);(d>0?R:A)('map-location-dot',`Mover el lote ${p.lote} del potrero ${p.nombre}${d>0?` (pasado ${d} d)`:' (hoy)'}`,'potreros')});
+  (st.cultivos||[]).filter(c=>c.fechaEst&&c.fechaEst<=lim).forEach(c=>(c.fechaEst<h?R:A)('seedling',`Cosecha de ${c.nombre}: ${c.fechaEst}${c.fechaEst<h?' (fecha pasada)':''}`,'agricultura'));
+  return [...al.filter(a=>a.l==='red'),...al.filter(a=>a.l==='amber')]}
+function dash(){
+  const g=st.lotesGanado||[],h=hoy(),fin=(st.finanzas||[]).filter(f=>(f.fecha||'').startsWith(h.slice(0,7)));
+  const bal=sumT(fin,'Ingreso')-sumT(fin,'Gasto'),cab=g.reduce((x,l)=>x+(Number(l.cantidad)||0),0),ha=(st.cultivos||[]).reduce((x,l)=>x+(Number(l.area)||0),0),
+    cCab=cab?money(sumT(fin.filter(f=>f.destino==='Ganadería'),'Gasto')/cab):'-',cHa=ha?money(sumT(fin.filter(f=>f.destino==='Agricultura'),'Gasto')/ha):'-';
+  const al=alerts(),nr=al.filter(a=>a.l==='red').length,na=al.length-nr,regs=Object.keys(S).reduce((n,c)=>n+(st[c]||[]).filter(r=>r.fecha===h).length,0);
+  const pt=st.potreros||[],gs=(st.animales||[]).map(a=>gdpA(a.nombre)).filter(x=>x!=null),gp=gs.length?(gs.reduce((x,y)=>x+y,0)/gs.length).toFixed(2)+' kg/d':'-';
+  const nom=admin()?'':' '+esc(String(me.nombre).split(' ')[0]),fecha=new Date().toLocaleDateString('es-ES',{weekday:'long',day:'numeric',month:'long'}).replace(/^./,x=>x.toUpperCase());
+  const card=(i,k,l,v,c='')=>`<div class="bg-white rounded-2xl border shadow-sm p-4 flex items-center gap-3"><div class="ico ${k} shrink-0"><i class="fa-solid fa-${i}"></i></div><div class="min-w-0"><p class="text-xs text-gray-500 leading-tight">${l}</p><p class="text-xl font-black truncate ${c}">${v}</p></div></div>`;
+  const acc=[['pesadas','weight-scale','ig','Registrar pesada'],['avancesGanado','syringe','ib','Vacuna o evento'],['finanzas','sack-dollar','ia','Ingreso o gasto'],['labores','seedling','ig','Labor agrícola']];
+  return `<div class="grid lg:grid-cols-3 gap-4">
+  <div class="lg:col-span-2 rounded-3xl p-5 text-white bg-gradient-to-br from-green-600 to-green-900 shadow-sm">
+    <p class="text-sm text-green-100">${esc(fecha)}</p><h3 class="text-2xl font-black mt-0.5">${saludo()}${nom}</h3>
+    <div class="flex flex-wrap gap-2 mt-3 text-xs font-semibold"><span class="px-3 py-1 rounded-full ${nr?'bg-red-500':'bg-white/20'}">${nr} urgente${nr===1?'':'s'}</span><span class="px-3 py-1 rounded-full bg-white/20">${na} próxima${na===1?'':'s'}</span><span class="px-3 py-1 rounded-full bg-white/20">${regs} registro${regs===1?'':'s'} hoy</span></div>
+    <div class="mt-4 text-sm space-y-1.5">${al.length?'<p class="text-green-100 text-xs font-semibold uppercase tracking-wide">Hoy toca</p>'+al.slice(0,3).map(a=>`<p class="flex gap-2"><i class="fa-solid fa-${a.i} mt-1 opacity-80"></i><span>${esc(a.t)}</span></p>`).join(''):'<p class="flex gap-2"><i class="fa-solid fa-circle-check mt-1"></i><span>Todo en orden. No hay tareas pendientes.</span></p>'}</div></div>
+  <div class="bg-white rounded-2xl border shadow-sm p-4 lg:col-start-3 lg:row-start-1 lg:row-span-4 lg:self-start"><div class="flex justify-between items-center mb-3"><h3 class="font-bold">Alertas</h3>${al.length?`<span class="text-xs font-bold px-2.5 py-0.5 rounded-full ${nr?'ir':'ia'}">${al.length}</span>`:''}</div>
+    <div class="space-y-2">${al.map(a=>`<button data-tab="${a.tb}" class="al al-${a.l} w-full text-left"><i class="fa-solid fa-${a.l==='red'?'circle-exclamation':'triangle-exclamation'} mt-0.5"></i><span>${esc(a.t)}</span></button>`).join('')||'<div class="al al-green"><i class="fa-solid fa-circle-check mt-0.5"></i><span>Todo en orden. No hay alertas.</span></div>'}</div></div>
+  <div class="lg:col-span-2 grid grid-cols-2 sm:grid-cols-4 gap-3">${acc.map(([c,i,k,l])=>`<button data-a="new" data-c="${c}" class="bg-white border shadow-sm rounded-2xl p-4 flex flex-col items-center gap-2 text-center active:scale-95 transition"><div class="ico ${k}"><i class="fa-solid fa-${i}"></i></div><span class="text-sm font-semibold">${l}</span></button>`).join('')}</div>
+  <div class="lg:col-span-2 grid grid-cols-2 xl:grid-cols-3 gap-3">${card('cow','ig','Cabezas de ganado',cab)}${card('chart-line','ib','GDP promedio',gp)}${card('map-location-dot','ia','Potreros ocupados',pt.filter(p=>p.lote).length+' / '+pt.length)}${card('scale-balanced',bal>=0?'ig':'ir','Balance del mes',money(bal),bal>=0?'text-green-700':'text-red-600')}${card('coins','ia','Gasto / cabeza (mes)',cCab)}${card('seedling','ig','Gasto / ha (mes)',cHa)}</div>
+  <div class="lg:col-span-2 bg-white rounded-2xl border shadow-sm p-4"><h3 class="font-bold mb-3">Ingresos y gastos (6 meses)</h3><div class="h-56"><canvas id="ch"></canvas></div></div></div>`}
+const chartOpts=()=>{const d=dark(),tc=d?'#94a3b8':'#6b7280',gc=d?'#2f3b52':'#eef0f3';return {responsive:true,maintainAspectRatio:false,plugins:{legend:{align:'end',labels:{color:tc,boxWidth:10,boxHeight:10,usePointStyle:true}}},scales:{y:{beginAtZero:true,grid:{color:gc},border:{display:false},ticks:{color:tc,callback:v=>v>=1000?v/1000+'k':v}},x:{grid:{display:false},ticks:{color:tc}}}}};
 function drawChart(){
   const el=$('ch');if(!el)return;if(chartI)chartI.destroy();const ms=meses(),f=st.finanzas||[];
-  chartI=new Chart(el,{type:'bar',data:{labels:ms,datasets:[{label:'Ingresos',data:ms.map(m=>sumT(f.filter(x=>(x.fecha||'').startsWith(m)),'Ingreso')),backgroundColor:'#16a34a'},{label:'Gastos',data:ms.map(m=>sumT(f.filter(x=>(x.fecha||'').startsWith(m)),'Gasto')),backgroundColor:'#dc2626'}]},options:{responsive:true,maintainAspectRatio:false,scales:{y:{beginAtZero:true}}}})}
+  chartI=new Chart(el,{type:'bar',data:{labels:ms,datasets:[{label:'Ingresos',data:ms.map(m=>sumT(f.filter(x=>(x.fecha||'').startsWith(m)),'Ingreso')),backgroundColor:'#22c55e',borderRadius:6,barPercentage:.7},{label:'Gastos',data:ms.map(m=>sumT(f.filter(x=>(x.fecha||'').startsWith(m)),'Gasto')),backgroundColor:'#f87171',borderRadius:6,barPercentage:.7}]},options:chartOpts()})}
+
+// ---------- HOJAS: Más, fincas, registro rápido, ficha del animal ----------
+const openSheet=h=>{$('sheetBody').innerHTML=h;$('sheet').classList.remove('hidden');$('sheetBody').parentElement.scrollTop=0};
+const closeSheet=()=>{$('sheet').classList.add('hidden');if(chartF){chartF.destroy();chartF=null}};
+function sheetQuick(){
+  const q=[['pesadas','weight-scale','ig','Pesada'],['avancesGanado','syringe','ib','Vacuna o evento'],['finanzas','sack-dollar','ia','Ingreso o gasto'],['labores','seedling','ig','Labor agrícola'],['mantenimientos','wrench','ia','Mantenimiento'],['animales','tag','ib','Nuevo animal']];
+  openSheet(`<h3 class="text-lg font-bold mb-1">¿Qué quieres registrar?</h3><p class="text-xs text-gray-500 mb-4">Te guío paso a paso.</p><div class="grid grid-cols-2 gap-3">${q.map(([c,i,k,l])=>`<button data-a="new" data-c="${c}" class="border rounded-2xl p-4 flex items-center gap-3 text-left active:scale-95 transition"><div class="ico ${k} shrink-0"><i class="fa-solid fa-${i}"></i></div><span class="font-semibold text-sm">${l}</span></button>`).join('')}</div>`)}
+function sheetMore(){
+  const it=Object.entries(NAV).filter(([k])=>MAS.includes(k)&&(k!=='usuarios'||admin()));
+  openSheet(`<h3 class="text-lg font-bold mb-3">Más opciones</h3><div class="grid grid-cols-2 gap-3 mb-4">${it.map(([k,[l,i]])=>`<button data-tab="${k}" class="border rounded-2xl p-4 text-left"><i class="fa-solid fa-${i} text-green-700 text-xl"></i><p class="font-semibold mt-2 text-sm">${l}</p></button>`).join('')}</div>
+  <div class="border-t pt-3 text-sm space-y-1"><button data-a="dark" class="w-full text-left py-2.5"><i class="fa-solid fa-${dark()?'sun':'moon'} w-6 text-gray-500"></i>${dark()?'Modo claro':'Modo oscuro'}</button><button data-a="fincaSel" class="w-full text-left py-2.5"><i class="fa-solid fa-warehouse w-6 text-gray-500"></i>Cambiar de finca</button><button data-a="out2" class="w-full text-left py-2.5 text-red-600"><i class="fa-solid fa-right-from-bracket w-6"></i>Cerrar sesión</button></div>
+  <p class="text-xs text-gray-400 mt-3">${esc(me.nombre)} · ${admin()?'Superadministrador':'Operador (ver y registrar)'}</p>`)}
+function sheetFinca(){
+  openSheet(`<h3 class="text-lg font-bold mb-3">Tus fincas</h3><div class="space-y-2">${fincasAll.map(f=>`<button data-a="pick2" data-id="${esc(f.id)}" class="w-full text-left border rounded-2xl p-4 flex items-center gap-3 ${f.id===fid?'border-green-600 bg-green-50':''}"><i class="fa-solid fa-warehouse text-green-700"></i><b class="flex-1">${esc(f.nombre)}</b>${f.id===fid?'<i class="fa-solid fa-circle-check text-green-600"></i>':''}</button>`).join('')||'<p class="text-sm text-gray-500">No hay fincas.</p>'}</div><button data-a="fincas" class="w-full mt-3 text-sm underline text-gray-500">Administrar fincas</button>`)}
+function ficha(id){
+  const a=(st.animales||[]).find(x=>x.id===id);if(!a)return;
+  const ps=(st.pesadas||[]).filter(p=>p.animal===a.nombre&&p.fecha).sort((x,y)=>x.fecha.localeCompare(y.fecha)),u=ps[ps.length-1],g=gdpA(a.nombre);
+  const ev=(st.avancesGanado||[]).filter(e=>a.lote&&e.lote===a.lote).sort((x,y)=>(y.fecha||'').localeCompare(x.fecha||'')).slice(0,5);
+  const edad=a.fechaNac?(()=>{const m=Math.max(0,Math.floor(dias(a.fechaNac,hoy())/30.44));return m<24?m+' meses':Math.floor(m/12)+' a '+(m%12)+' m'})():'-';
+  const stat=(l,v)=>`<div class="bg-gray-50 rounded-2xl p-3 text-center"><p class="text-[11px] text-gray-500">${l}</p><p class="font-black text-base mt-0.5">${v}</p></div>`;
+  openSheet(`<div class="flex items-center gap-3 mb-4"><div class="ico ig shrink-0"><i class="fa-solid fa-cow"></i></div><div class="min-w-0"><h3 class="text-xl font-bold truncate">${esc(a.nombre)}</h3><p class="text-xs text-gray-500">${esc(a.sexo||'-')} · Lote ${esc(a.lote||'-')} · ${esc(a.estado||'-')}</p></div></div>
+  <div class="grid grid-cols-3 gap-2 mb-4">${stat('Edad',edad)}${stat('Último peso',u?Number(u.peso).toFixed(0)+' kg':'-')}${stat('GDP medio',g==null?'-':g.toFixed(2)+' kg/d')}</div>
+  <h4 class="font-bold text-sm mb-2">Evolución del peso</h4>${ps.length>1?'<div class="h-40 mb-4"><canvas id="fch"></canvas></div>':'<p class="text-sm text-gray-400 mb-4">Registra al menos 2 pesadas para ver la curva.</p>'}
+  <h4 class="font-bold text-sm mb-1">Últimas pesadas</h4><div class="text-sm divide-y mb-4">${[...ps].reverse().slice(0,5).map(p=>`<div class="flex justify-between py-1.5"><span>${esc(p.fecha)}</span><b>${esc(p.peso)} kg</b></div>`).join('')||'<p class="text-gray-400 py-1.5">Sin pesadas todavía.</p>'}</div>
+  <h4 class="font-bold text-sm mb-1">Eventos del lote ${esc(a.lote||'-')}</h4><div class="text-sm divide-y">${ev.map(e=>`<div class="py-1.5"><div class="flex justify-between gap-3"><b>${esc(e.tipo)}</b><span class="text-gray-500">${esc(e.fecha)}</span></div>${e.detalle?`<p class="text-xs text-gray-500">${esc(e.detalle)}</p>`:''}</div>`).join('')||'<p class="text-gray-400 py-1.5">Sin eventos registrados.</p>'}</div>
+  <button data-a="new" data-c="pesadas" data-pre="${esc(JSON.stringify({animal:a.nombre}))}" class="w-full mt-5 bg-green-700 hover:bg-green-800 text-white font-semibold rounded-xl py-3"><i class="fa-solid fa-weight-scale mr-2"></i>Registrar pesada</button>`);
+  if(ps.length>1){const o=chartOpts();o.plugins.legend.display=false;chartF=new Chart($('fch'),{type:'line',data:{labels:ps.map(p=>p.fecha),datasets:[{data:ps.map(p=>Number(p.peso)),borderColor:'#16a34a',backgroundColor:'rgba(22,163,74,.15)',fill:true,tension:.3,pointRadius:3}]},options:o})}}
+function setTema(d){document.documentElement.classList.toggle('dark',d);try{localStorage.tema=d?'dark':'light'}catch(e){}
+  document.querySelectorAll('.dk').forEach(i=>{i.classList.toggle('fa-moon',!d);i.classList.toggle('fa-sun',d)});
+  const m=document.querySelector('meta[name=theme-color]');if(m)m.content=d?'#0b1220':'#14532d';if(me)render()}
 
 // ---------- USUARIOS (solo admin) ----------
 function users(){
@@ -225,29 +362,62 @@ async function crearUsuario(n,e,p){
     await setDoc(doc(db,'usuarios',cr.user.uid),{nombre:n,email:e,rol:'operador',activo:true,fincas:fid?[fid]:[],creadoEn:serverTimestamp()});
     await signOut(a)}finally{await deleteApp(sec)}}
 
-// ---------- FORMULARIO GENÉRICO ----------
-const cls='w-full border border-gray-300 rounded-lg p-2 text-sm';
-function openForm(c,id){
-  const s=S[c],r=id?(st[c]||[]).find(x=>x.id===id)||{}:{};editing={c,id};
+// ---------- FORMULARIO: paso a paso al registrar, completo al editar ----------
+const cls='w-full border border-gray-300 rounded-lg p-2 text-sm',bigC='w-full border-2 border-gray-300 rounded-xl p-3 text-lg';
+let wz=null;
+function review(){const fd=new FormData($('mForm'));
+  return '<h4 class="text-lg font-bold mb-2">Revisa y guarda</h4><div class="text-sm divide-y">'+S[editing.c].f.map(([k,l])=>`<div class="flex justify-between gap-3 py-2"><span class="text-gray-500">${esc(l)}</span><b class="text-right">${esc(fd.get(k)||'—')}</b></div>`).join('')+'</div>'}
+function stepShow(i){
+  const E=[...$('mFields').querySelectorAll('.step')],last=i===wz.n-1;wz.i=i;
+  E.forEach((e,j)=>e.classList.toggle('hidden',j!==i));
+  $('mStep').textContent=last?'Revisar':`Paso ${i+1} de ${wz.n-1}`;$('mFill').style.width=((i+1)/wz.n*100)+'%';
+  $('mCancel').textContent=i?'Atrás':'Cancelar';$('mNext').classList.toggle('hidden',last);$('mSave').classList.toggle('hidden',!last);
+  if(last)$('rev').innerHTML=review();
+  else setTimeout(()=>{const f=E[i].querySelector('input:not([type=hidden]):not([type=date]),textarea');f&&f.focus()},60)}
+function stepOk(){
+  const e=$('mFields').querySelectorAll('.step')[wz.i],pk=e.querySelector('.pk');
+  if(pk){if(pk.dataset.req&&!pk.value){e.querySelector('.err').classList.remove('hidden');return false}return true}
+  const inp=e.querySelector('input,select,textarea');if(!inp)return true;
+  if(wz.lists[inp.name]&&inp.value&&!wz.lists[inp.name].includes(inp.value)){inp.setCustomValidity('Elige un valor de la lista.');inp.reportValidity();inp.setCustomValidity('');return false}
+  return inp.reportValidity()}
+const stepNext=()=>{if(wz&&wz.i<wz.n-1&&stepOk())stepShow(wz.i+1)};
+function openForm(c,id,pre={}){
+  closeSheet();
+  const s=S[c],r=id?(st[c]||[]).find(x=>x.id===id)||{}:{},W=!id,lists={};editing={c,id};
+  const ops=t=>Array.isArray(t)?t:(st[t.slice(1)]||[]).map(x=>x.nombre),mem=k=>{try{return localStorage.getItem('u_'+c+'_'+k)||''}catch(e){return ''}};
+  const one=([k,l,t,o={}])=>{
+    if(k in pre)return '';
+    const sel=Array.isArray(t)||t[0]==='@',opt=!!o.opt,rq=opt?'':'required',O=sel?ops(t):[];let v=r[k]??(t==='date'&&!opt?hoy():''),i;
+    if(W&&sel&&!v){const m=mem(k);if(m&&O.includes(m))v=m}
+    if(sel&&W&&O.length&&O.length<=8)
+      i=`<input type="hidden" name="${k}" value="${esc(v)}" class="pk" ${opt?'':'data-req="1"'}><div class="grid grid-cols-2 gap-2">${opt?`<button type="button" class="opt ${v?'':'sel'}" data-a="opt" data-k="${k}" data-v="">Ninguno</button>`:''}${O.map(x=>`<button type="button" class="opt ${x===v?'sel':''}" data-a="opt" data-k="${k}" data-v="${esc(x)}">${esc(x)}</button>`).join('')}</div><p class="err hidden text-sm text-red-600 mt-2">Elige una opción para continuar.</p>`;
+    else if(sel&&W&&O.length){lists[k]=O;i=`<input name="${k}" list="dl_${k}" value="${esc(v)}" ${rq} autocomplete="off" placeholder="Escribe para buscar…" class="${bigC}"><datalist id="dl_${k}">${O.map(x=>`<option value="${esc(x)}">`).join('')}</datalist>`}
+    else if(sel)i=`<select name="${k}" ${rq} class="${W?bigC:cls}">${opt?'<option value="">—</option>':''}${O.length?O.map(x=>`<option ${x===v?'selected':''}>${esc(x)}</option>`).join(''):(opt?'':'<option value="">Primero registra el dato base</option>')}</select>`;
+    else if(t==='textarea')i=`<textarea name="${k}" rows="${W?3:2}" maxlength="500" class="${W?bigC:cls}">${esc(v)}</textarea>`;
+    else i=`<input name="${k}" type="${t}" value="${esc(v)}" ${rq} ${o.min!=null?`min="${o.min}"`:''} ${o.step?`step="${o.step}"`:t==='number'?'step="any"':''} ${t==='number'?'inputmode="decimal"':''} ${t==='text'?'maxlength="200"':''} class="${W?bigC:cls}">`;
+    return W?`<div class="step hidden"><label class="block text-lg font-bold mb-3">${esc(l)}${opt?' <span class="text-xs font-normal text-gray-400">(opcional)</span>':''}</label>${i}</div>`
+            :`<div><label class="block text-xs font-semibold text-gray-600 mb-1">${esc(l)}</label>${i}</div>`};
+  const items=s.f.map(one).filter(Boolean),hid=Object.keys(pre).map(k=>`<input type="hidden" name="${k}" value="${esc(pre[k])}">`).join('');
   $('mTitle').textContent=(id?'Editar: ':'Registrar: ')+s.t;
-  $('mFields').innerHTML=s.f.map(([k,l,t,o={}])=>{
-    const v=r[k]??(t==='date'&&!o.opt?hoy():''),rq=o.opt?'':'required';let i;
-    if(Array.isArray(t)||t[0]==='@'){const ops=Array.isArray(t)?t:(st[t.slice(1)]||[]).map(x=>x.nombre);
-      i=`<select name="${k}" ${rq} class="${cls}">${o.opt?'<option value="">—</option>':''}${ops.length?ops.map(x=>`<option ${x===v?'selected':''}>${esc(x)}</option>`).join(''):(o.opt?'':'<option value="">Primero registra el dato base</option>')}</select>`}
-    else if(t==='textarea')i=`<textarea name="${k}" rows="2" maxlength="500" class="${cls}">${esc(v)}</textarea>`;
-    else i=`<input name="${k}" type="${t}" value="${esc(v)}" ${rq} ${o.min!=null?`min="${o.min}"`:''} ${o.step?`step="${o.step}"`:t==='number'?'step="any"':''} ${t==='text'?'maxlength="200"':''} class="${cls}">`;
-    return `<div><label class="block text-xs font-semibold text-gray-600 mb-1">${esc(l)}</label>${i}</div>`}).join('');
-  $('modal').classList.remove('hidden');
+  $('mFields').innerHTML=hid+(W?items.join('')+'<div class="step hidden" id="rev"></div>':`<div class="space-y-3">${items.join('')}</div>`);
+  $('mSave').disabled=false;$('modal').classList.remove('hidden');
+  if(W){wz={i:0,n:items.length+1,lists};$('mBar').classList.remove('hidden');stepShow(0)}
+  else{wz=null;$('mBar').classList.add('hidden');$('mStep').textContent='';$('mNext').classList.add('hidden');$('mSave').classList.remove('hidden');$('mCancel').textContent='Cancelar'}
 }
-const closeForm=()=>$('modal').classList.add('hidden');
-$('mCancel').onclick=closeForm;
+const closeForm=()=>{$('modal').classList.add('hidden');wz=null};
+$('mCancel').onclick=()=>wz&&wz.i>0?stepShow(wz.i-1):closeForm();
+$('mNext').onclick=stepNext;
+$('mFields').addEventListener('keydown',e=>{if(e.key==='Enter'&&wz&&e.target.tagName==='INPUT'){e.preventDefault();wz.i<wz.n-1?stepNext():$('mForm').requestSubmit()}});
 $('mForm').onsubmit=async e=>{
-  e.preventDefault();const {c,id}=editing,fd=new FormData(e.target),d={};
+  e.preventDefault();if(wz&&wz.i<wz.n-1)return;
+  const {c,id}=editing,fd=new FormData(e.target),d={};
   S[c].f.forEach(([k,,t])=>{const v=String(fd.get(k)??'').trim();d[k]=t==='number'?Number(v):v});
+  if(wz)for(const k in wz.lists)if(!wz.lists[k].includes(fd.get(k))){toast('Elige un valor de la lista en "'+(S[c].f.find(f=>f[0]===k)||[,k])[1]+'".',1);return}
   $('mSave').disabled=true;
   try{
     if(id&&!admin())throw{code:'solo-admin'};
     const r=await commit(id?updateDoc(dd(c,id),{...d,editadoPor:me.uid,editadoEn:serverTimestamp()}):addDoc(cc(c),{...d,creadoPor:me.uid,creadoPorNombre:me.nombre,creadoEn:serverTimestamp()}));
+    if(!id)S[c].f.forEach(([k,,t])=>{if((Array.isArray(t)||t[0]==='@')&&d[k]){try{localStorage.setItem('u_'+c+'_'+k,d[k])}catch(_){}}});
     closeForm();toast(r==='pend'?'Guardado en el teléfono. Se enviará cuando haya señal.':'Guardado correctamente.');
   }catch(er){toast('No se pudo guardar ('+(er.code||er.message)+').',1)}
   $('mSave').disabled=false;
@@ -256,25 +426,40 @@ $('mForm').onsubmit=async e=>{
 // ---------- EVENTOS ----------
 document.addEventListener('click',async e=>{
   const t=e.target.closest('[data-tab],[data-a]');if(!t||!me)return;
-  if(t.dataset.tab){tab=t.dataset.tab;if(innerWidth<768)$('side').classList.add('hidden');return render()}
+  if(t.dataset.tab){tab=t.dataset.tab;closeSheet();render();scrollTo(0,0);const m=document.querySelector('main');if(m)m.scrollTop=0;return}
   const {a,c,id}=t.dataset;
   try{
     if(a==='pick')start(id);
+    else if(a==='quick')sheetQuick();
+    else if(a==='more')sheetMore();
+    else if(a==='fincaSel')sheetFinca();
+    else if(a==='closeSheet')closeSheet();
+    else if(a==='dark'){setTema(!dark());closeSheet()}
+    else if(a==='out2'){closeSheet();signOut(auth)}
+    else if(a==='fincas'){closeSheet();$('swFinca').click()}
+    else if(a==='pick2'){closeSheet();unsub.forEach(f=>f());unsub=[];st={};start(id)}
+    else if(a==='sub'){subI[tab]=+t.dataset.i;render()}
+    else if(a==='chip'){F(c).chip=t.dataset.v;render()}
+    else if(a==='ficha')ficha(id);
+    else if(a==='opt'){const inp=$('mForm').elements[t.dataset.k];inp.value=t.dataset.v;t.parentElement.querySelectorAll('.opt').forEach(b=>b.classList.toggle('sel',b===t));
+      const er=t.closest('.step')&&t.closest('.step').querySelector('.err');if(er)er.classList.add('hidden');if(wz&&wz.i<wz.n-1)setTimeout(stepNext,200)}
     else if(a==='fin'&&admin()){await updateDoc(doc(db,'usuarios',id),{fincas:t.checked?arrayUnion(t.dataset.f):arrayRemove(t.dataset.f)});toast('Acceso actualizado.')}
     else if(a==='csv')exportCsv(c);
-    else if(a==='new')openForm(c);
+    else if(a==='new')openForm(c,null,JSON.parse(t.dataset.pre||'{}'));
     else if(a==='edit'&&admin())openForm(c,id);
     else if(a==='del'&&admin()&&confirm('¿Eliminar este registro? No se puede deshacer.')){const r=await commit(deleteDoc(dd(c,id)));toast(r==='pend'?'Eliminación guardada; se enviará cuando haya señal.':'Registro eliminado.')}
     else if(a==='tog'&&admin()){const u=st.usuarios.find(x=>x.id===id);await updateDoc(doc(db,'usuarios',id),{activo:!u.activo});toast('Usuario actualizado.')}
     else if(a==='rst'&&admin()){const u=st.usuarios.find(x=>x.id===id);await sendPasswordResetEmail(auth,u.email);toast('Enlace de restablecimiento enviado a '+u.email)}
   }catch(er){toast('Acción rechazada ('+(er.code||er.message)+').',1)}
 });
+document.addEventListener('input',e=>{const c=e.target.dataset&&e.target.dataset.q;if(!c)return;F(c).q=e.target.value;const tb=$('tb_'+c);if(tb){tb.innerHTML=rowsHtml(c);$('n_'+c).textContent=cnt(c)}});
 document.addEventListener('submit',async e=>{
   if(e.target.id!=='uForm')return;e.preventDefault();const f=new FormData(e.target),b=e.target.querySelector('button');b.disabled=true;
   try{await crearUsuario(f.get('n').trim(),f.get('e').trim(),f.get('p'));toast('Usuario creado.');e.target.reset()}
   catch(er){toast(er.code==='auth/email-already-in-use'?'Ese correo ya existe.':'No se pudo crear ('+(er.code||er.message)+').',1)}
   b.disabled=false;
 });
+setTema(dark());
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
 </script>
 </body>
