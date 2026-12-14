@@ -17,7 +17,7 @@ service cloud.firestore {
     }
 
     function colesPermitidas() {
-      return ['lotesGanado','animales','pesadas','potreros','avancesGanado','cultivos','labores','maquinaria','mantenimientos','inventario','finanzas'];
+      return ['lotesGanado','animales','pesadas','potreros','avancesGanado','cultivos','labores','maquinaria','mantenimientos','inventario','finanzas','corrales','mapa'];
     }
 
     match /usuarios/{uid} {
