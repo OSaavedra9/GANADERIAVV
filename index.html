@@ -64,17 +64,19 @@
     </div>
   </form>
 </div>
+<div id="net" class="hidden fixed bottom-0 inset-x-0 z-[70] bg-amber-500 text-white text-center text-xs font-semibold py-1.5 px-3"></div>
 <div id="toast" class="fixed bottom-4 right-4 z-[60] hidden px-4 py-2 rounded-lg text-sm text-white shadow-lg"></div>
 
 <script type="module">
 import {initializeApp,deleteApp} from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
 import {getAuth,signInWithEmailAndPassword,signOut,onAuthStateChanged,sendPasswordResetEmail,createUserWithEmailAndPassword} from "https://www.gstatic.com/firebasejs/10.8.0/firebase-auth.js";
-import {getFirestore,collection,addDoc,onSnapshot,doc,setDoc,getDoc,updateDoc,deleteDoc,serverTimestamp,arrayUnion,arrayRemove,getDocs} from "https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js";
+import {initializeFirestore,persistentLocalCache,persistentMultipleTabManager,getFirestore,collection,addDoc,onSnapshot,doc,setDoc,getDoc,updateDoc,deleteDoc,serverTimestamp,arrayUnion,arrayRemove,getDocs} from "https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js";
 
 const cfg={apiKey:"AIzaSyCg8A6JFLPQr0PykaFKsJZkmp6YFjxo66A",authDomain:"ganaderia-vv.firebaseapp.com",projectId:"ganaderia-vv",storageBucket:"ganaderia-vv.firebasestorage.app",messagingSenderId:"897110713954",appId:"1:897110713954:web:188dda5e64b4803376533b"};
 const ADMIN_UID='Fdepl4nvK8c3RRtWMYxZ9zOocgF2';   // mismo UID que en firestore.rules
 const M='$';                               // símbolo de moneda
-const app=initializeApp(cfg),auth=getAuth(app),db=getFirestore(app);
+const app=initializeApp(cfg),auth=getAuth(app);
+let db;try{db=initializeFirestore(app,{localCache:persistentLocalCache({tabManager:persistentMultipleTabManager()})})}catch(e){db=getFirestore(app)}
 
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -84,17 +86,24 @@ const money=n=>M+Number(n||0).toLocaleString('es-ES',{minimumFractionDigits:2,ma
 // Esquema: [clave, etiqueta, tipo, opciones]. tipo: text|number|date|textarea|[lista]|'@coleccion'
 const S={
 lotesGanado:{t:'Lotes de ganado',f:[['nombre','Nombre / N° de lote','text'],['cantidad','Cabezas','number',{min:1}],['raza','Raza','text'],['proposito','Propósito',['Carne','Leche','Doble Propósito','Cría']],['ubicacion','Potrero','text']]},
-avancesGanado:{t:'Eventos zootécnicos y sanitarios',f:[['fecha','Fecha','date'],['lote','Lote','@lotesGanado'],['tipo','Evento',['Pesaje','Vacunación / Desparasitante','Tratamiento','Parto / Nacimiento','Mortalidad / Baja']],['detalle','Detalle / peso promedio (kg)','text'],['notas','Observaciones','textarea',{opt:1}]]},
+animales:{t:'Fichas de animales',f:[['nombre','Arete / ID','text'],['lote','Lote','@lotesGanado'],['sexo','Sexo',['Hembra','Macho']],['fechaNac','Nacimiento','date',{opt:1}],['estado','Estado',['Activo','Vendido','Muerto']]]},
+pesadas:{t:'Pesadas por animal',f:[['fecha','Fecha','date'],['animal','Animal','@animales'],['peso','Peso (kg)','number',{min:1,step:0.1}]]},
+potreros:{t:'Potreros y rotación',f:[['nombre','Potrero','text'],['area','Área (ha)','number',{min:0.1,step:0.1}],['lote','Lote en el potrero','@lotesGanado',{opt:1}],['fechaIngreso','Ingreso del lote','date',{opt:1}],['diasPastoreo','Días de pastoreo planificados','number',{min:1}],['fechaSalida','Última salida del ganado','date',{opt:1}],['diasDescanso','Días de descanso','number',{min:0}]]},
+avancesGanado:{t:'Eventos zootécnicos y sanitarios',f:[['fecha','Fecha','date'],['lote','Lote','@lotesGanado'],['tipo','Evento',['Pesaje','Vacunación / Desparasitante','Tratamiento','Parto / Nacimiento','Servicio / Monta','Diagnóstico de gestación','Ordeña (litros)','Mortalidad / Baja']],['detalle','Detalle (peso kg, litros, producto)','text'],['notas','Observaciones','textarea',{opt:1}]]},
 cultivos:{t:'Parcelas y cultivos',f:[['nombre','Parcela','text'],['tipo','Cultivo','text'],['area','Área (ha)','number',{min:0.1,step:0.1}],['fechaSiembra','Siembra','date'],['fechaEst','Cosecha estimada','date',{opt:1}]]},
 labores:{t:'Labores agrícolas',f:[['fecha','Fecha','date'],['cultivo','Parcela','@cultivos'],['tipo','Labor',['Fumigación','Fertilización','Riego','Deshierbe','Cosecha']],['insumos','Insumos usados','text',{opt:1}],['rendimiento','Rendimiento','text',{opt:1}]]},
 maquinaria:{t:'Maquinaria y equipos',f:[['nombre','Equipo','text'],['modelo','Marca / modelo','text'],['horas','Horómetro / km','number',{min:0}],['estado','Estado',['Operativo','En mantenimiento','Requiere reparación']],['combustible','Combustible',['Diesel','Gasolina','Eléctrico / N/A']]]},
 mantenimientos:{t:'Mantenimientos',f:[['fecha','Fecha','date'],['equipo','Equipo','@maquinaria'],['tipo','Tipo',['Preventivo','Correctivo','Cambio de aceite / filtros']],['costo','Costo','number',{min:0,step:0.01}],['proxFecha','Próximo service','date',{opt:1}]]},
 inventario:{t:'Inventario de insumos',f:[['nombre','Producto','text'],['categoria','Categoría',['Agrícola','Veterinario','Alimento / forraje','Combustible / aceites']],['unidad','Unidad','text'],['stock','Stock actual','number',{min:0}],['minimo','Stock mínimo','number',{min:0}]]},
-finanzas:{t:'Movimientos financieros',f:[['fecha','Fecha','date'],['tipo','Tipo',['Ingreso','Gasto']],['categoria','Categoría',['Venta de ganado','Venta de leche','Venta de cosecha','Insumos / semillas','Mantenimiento','Salarios','Otros']],['descripcion','Descripción','text'],['monto','Monto','number',{min:0.01,step:0.01}]]}
+finanzas:{t:'Movimientos financieros',f:[['fecha','Fecha','date'],['tipo','Tipo',['Ingreso','Gasto']],['categoria','Categoría',['Venta de ganado','Venta de leche','Venta de cosecha','Insumos / semillas','Mantenimiento','Salarios','Otros']],['destino','Destino (para costos)',['General','Ganadería','Agricultura']],['descripcion','Descripción','text'],['monto','Monto','number',{min:0.01,step:0.01}]]}
 };
-const SEC={ganaderia:['lotesGanado','avancesGanado'],agricultura:['cultivos','labores'],maquinaria:['maquinaria','mantenimientos'],inventario:['inventario'],finanzas:['finanzas']};
-const NAV={dashboard:['Dashboard','chart-pie'],ganaderia:['Ganadería','cow'],agricultura:['Agricultura','seedling'],maquinaria:['Maquinaria','tractor'],inventario:['Inventario','boxes-stacked'],finanzas:['Finanzas','hand-holding-dollar'],usuarios:['Usuarios','users-gear']};
+const SEC={ganaderia:['lotesGanado','animales','pesadas','avancesGanado'],potreros:['potreros'],agricultura:['cultivos','labores'],maquinaria:['maquinaria','mantenimientos'],inventario:['inventario'],finanzas:['finanzas']};
+const NAV={dashboard:['Dashboard','chart-pie'],ganaderia:['Ganadería','cow'],potreros:['Potreros','map-location-dot'],agricultura:['Agricultura','seedling'],maquinaria:['Maquinaria','tractor'],inventario:['Inventario','boxes-stacked'],finanzas:['Finanzas','hand-holding-dollar'],usuarios:['Usuarios','users-gear']};
 
+const pend={};
+function netUI(){const b=$('net'),n=Object.values(pend).some(Boolean),off=!navigator.onLine;b.classList.toggle('hidden',!(off||n));b.textContent=off?'Sin conexión: tus registros se guardan en el teléfono y se envían al volver la señal.':'Enviando cambios pendientes…'}
+addEventListener('online',netUI);addEventListener('offline',netUI);
+async function commit(p){let late=false;const t=new Promise(r=>setTimeout(()=>{late=true;r('pend')},6000));p.catch(er=>{if(late)toast('No se pudo sincronizar ('+(er.code||er.message)+').',1)});return Promise.race([p,t])}
 let me=null,tab='dashboard',st={},unsub=[],editing=null,chartI=null,fid=null,fincasAll=[];
 const cc=c=>collection(db,'fincas',fid,c),dd=(c,id)=>doc(db,'fincas',fid,c,id);
 const admin=()=>me&&me.rol==='admin';
@@ -120,9 +129,11 @@ onAuthStateChanged(auth,async u=>{
   if(!u)return;
   try{
     if(u.uid===ADMIN_UID) me={uid:u.uid,nombre:'Superadministrador',rol:'admin'};
-    else{const d=await getDoc(doc(db,'usuarios',u.uid));
-      if(!d.exists()||d.data().activo!==true){await signOut(auth);$('lErr').textContent='Tu cuenta no está autorizada. Contacta al administrador.';return}
-      me={uid:u.uid,nombre:d.data().nombre||u.email,rol:'operador',fincas:d.data().fincas||[]}}
+    else{const K='perfil_'+u.uid;let p=null;
+      try{const d=await getDoc(doc(db,'usuarios',u.uid));p=d.exists()?d.data():null;if(p)localStorage.setItem(K,JSON.stringify(p))}
+      catch(e){if(navigator.onLine)throw e;try{p=JSON.parse(localStorage.getItem(K)||'null')}catch(_){}if(!p)throw e}
+      if(!p||p.activo!==true){await signOut(auth);$('lErr').textContent='Tu cuenta no está autorizada. Contacta al administrador.';return}
+      me={uid:u.uid,nombre:p.nombre||u.email,rol:'operador',fincas:p.fincas||[]}}
   }catch(e){await signOut(auth);$('lErr').textContent='No se pudo verificar tu acceso.';return}
   showFincas();
 });
@@ -144,7 +155,7 @@ fid=id;$('fincas').classList.add('hidden');
   $('who').textContent=me.nombre;$('fn').textContent=(fincasAll.find(f=>f.id===fid)||{}).nombre||'';$('role').textContent=admin()?'Superadministrador':'Operador (ver y registrar)';
   $('nav').innerHTML=Object.entries(NAV).filter(([k])=>k!=='usuarios'||admin()).map(([k,[l,i]])=>`<button data-tab="${k}" class="nb w-full text-left flex items-center gap-3 px-4 py-2.5 rounded-lg hover:bg-green-800"><i class="fa-solid fa-${i} w-5 text-center"></i>${l}</button>`).join('');
   tab='dashboard';
-  const sub=(q,c)=>unsub.push(onSnapshot(q,s=>{st[c]=s.docs.map(d=>({id:d.id,...d.data()}));render()},e=>toast('Sin acceso a '+c+' ('+e.code+')',1)));
+  const sub=(q,c)=>unsub.push(onSnapshot(q,{includeMetadataChanges:true},s=>{pend[c]=s.metadata.hasPendingWrites;st[c]=s.docs.map(d=>({id:d.id,...d.data()}));render();netUI()},e=>toast('Sin acceso a '+c+' ('+e.code+')',1)));
 Object.keys(S).forEach(c=>sub(cc(c),c));
 if(admin())['usuarios','fincas'].forEach(c=>sub(collection(db,c),c));
   render();
@@ -162,12 +173,23 @@ function render(){
 function fmt(f,v,r){
   if(f[0]==='monto'||f[0]==='costo'){const c=r.tipo==='Ingreso'?'text-green-700':r.tipo==='Gasto'?'text-red-600':'';return `<b class="${c}">${money(v)}</b>`}
   return esc(v||'-')}
+const dias=(a,b)=>Math.round((new Date(b)-new Date(a))/864e5);
+const gdp=r=>{const p=(st.pesadas||[]).filter(x=>x.animal===r.animal&&x.fecha<r.fecha).sort((a,b)=>b.fecha.localeCompare(a.fecha))[0];if(!p)return '-';const d=dias(p.fecha,r.fecha);if(d<=0)return '-';const g=(Number(r.peso)-Number(p.peso))/d;return `<b class="${g>=0?'text-green-700':'text-red-600'}">${g.toFixed(2)}</b>`};
+const potEstado=r=>{if(r.lote&&r.fechaIngreso){const d=dias(r.fechaIngreso,hoy()),p=Number(r.diasPastoreo)||0;return d>=p?`<b class="text-red-600">Mover lote (${d}/${p} días)</b>`:`Ocupado ${d}/${p} días`}
+  if(!r.lote&&r.fechaSalida){const d=dias(r.fechaSalida,hoy()),p=Number(r.diasDescanso)||0;return d>=p?'<b class="text-green-700">Listo para pastoreo</b>':`Descansando ${d}/${p} días`}
+  return r.lote?'Ocupado':'Libre'};
+const X={pesadas:[['GDP (kg/día)',gdp]],potreros:[['Estado',potEstado]]};
 function table(c){
-  const s=S[c],rows=sorted(c),a=admin();
-  const th=s.f.map(f=>`<th class="px-3 py-2">${esc(f[1])}</th>`).join('')+'<th class="px-3 py-2">Registrado por</th>'+(a?'<th></th>':'');
-  const tr=rows.map(r=>`<tr class="border-t hover:bg-gray-50">${s.f.map(f=>`<td class="px-3 py-2">${fmt(f,r[f[0]],r)}</td>`).join('')}<td class="px-3 py-2 text-xs text-gray-500">${esc(r.creadoPorNombre)}</td>${a?`<td class="px-3 py-2 text-right whitespace-nowrap"><button data-a="edit" data-c="${c}" data-id="${esc(r.id)}" class="text-blue-600 mr-3" title="Editar"><i class="fa-solid fa-pen"></i></button><button data-a="del" data-c="${c}" data-id="${esc(r.id)}" class="text-red-600" title="Eliminar"><i class="fa-solid fa-trash-can"></i></button></td>`:''}</tr>`).join('')||`<tr><td colspan="12" class="p-6 text-center text-gray-400">Aún no hay registros. Usa "Registrar" para agregar el primero.</td></tr>`;
-  return `<section class="bg-white rounded-2xl border shadow-sm p-4 mb-6"><div class="flex justify-between items-center mb-3"><h3 class="font-bold">${s.t}</h3><button data-a="new" data-c="${c}" class="bg-green-700 hover:bg-green-800 text-white text-sm font-semibold px-3 py-1.5 rounded-lg"><i class="fa-solid fa-plus mr-1"></i>Registrar</button></div><div class="overflow-x-auto"><table class="w-full text-sm text-left"><thead class="bg-gray-50 text-xs text-gray-600"><tr>${th}</tr></thead><tbody>${tr}</tbody></table></div></section>`}
+  const s=S[c],rows=sorted(c),a=admin(),xs=X[c]||[];
+  const th=s.f.map(f=>`<th class="px-3 py-2">${esc(f[1])}</th>`).join('')+xs.map(x=>`<th class="px-3 py-2">${esc(x[0])}</th>`).join('')+'<th class="px-3 py-2">Registrado por</th>'+(a?'<th></th>':'');
+  const tr=rows.map(r=>`<tr class="border-t hover:bg-gray-50">${s.f.map(f=>`<td class="px-3 py-2">${fmt(f,r[f[0]],r)}</td>`).join('')}${xs.map(x=>`<td class="px-3 py-2">${x[1](r)}</td>`).join('')}<td class="px-3 py-2 text-xs text-gray-500">${esc(r.creadoPorNombre)}</td>${a?`<td class="px-3 py-2 text-right whitespace-nowrap"><button data-a="edit" data-c="${c}" data-id="${esc(r.id)}" class="text-blue-600 mr-3" title="Editar"><i class="fa-solid fa-pen"></i></button><button data-a="del" data-c="${c}" data-id="${esc(r.id)}" class="text-red-600" title="Eliminar"><i class="fa-solid fa-trash-can"></i></button></td>`:''}</tr>`).join('')||`<tr><td colspan="12" class="p-6 text-center text-gray-400">Aún no hay registros. Usa "Registrar" para agregar el primero.</td></tr>`;
+  return `<section class="bg-white rounded-2xl border shadow-sm p-4 mb-6"><div class="flex justify-between items-center mb-3"><h3 class="font-bold">${s.t}</h3><div class="flex gap-2"><button data-a="csv" data-c="${c}" class="bg-gray-100 hover:bg-gray-200 text-gray-700 text-sm font-semibold px-3 py-1.5 rounded-lg" title="Exportar a Excel (CSV)"><i class="fa-solid fa-file-csv mr-1"></i>Excel</button><button data-a="new" data-c="${c}" class="bg-green-700 hover:bg-green-800 text-white text-sm font-semibold px-3 py-1.5 rounded-lg"><i class="fa-solid fa-plus mr-1"></i>Registrar</button></div></div><div class="overflow-x-auto"><table class="w-full text-sm text-left"><thead class="bg-gray-50 text-xs text-gray-600"><tr>${th}</tr></thead><tbody>${tr}</tbody></table></div></section>`}
 
+function exportCsv(c){
+  const s=S[c],q=v=>{v=String(v??'');if(/^[=+\-@]/.test(v))v="'"+v;return '"'+v.replace(/"/g,'""')+'"'};
+  const head=[...s.f.map(f=>f[1]),'Registrado por'],rows=sorted(c).map(r=>[...s.f.map(f=>r[f[0]]),r.creadoPorNombre]);
+  const csv='\ufeff'+[head,...rows].map(r=>r.map(q).join(';')).join('\r\n');
+  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'}));a.download=c+'-'+hoy()+'.csv';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),4000)}
 function byUser(){
   const m={};(st.finanzas||[]).forEach(f=>{const u=f.creadoPorNombre||'-';m[u]??={i:0,g:0,n:0};m[u][f.tipo==='Ingreso'?'i':'g']+=Number(f.monto)||0;m[u].n++});
   const rows=Object.entries(m).map(([u,x])=>`<tr class="border-t"><td class="px-3 py-2">${esc(u)}</td><td class="px-3 py-2">${x.n}</td><td class="px-3 py-2 text-green-700">${money(x.i)}</td><td class="px-3 py-2 text-red-600">${money(x.g)}</td></tr>`).join('')||'<tr><td colspan="4" class="p-4 text-center text-gray-400">Sin datos</td></tr>';
@@ -177,14 +199,15 @@ const sumT=(a,t)=>a.filter(f=>f.tipo===t).reduce((x,f)=>x+(Number(f.monto)||0),0
 const meses=()=>{const a=[],d=new Date();for(let i=5;i>=0;i--){const x=new Date(d.getFullYear(),d.getMonth()-i,1);a.push(x.getFullYear()+'-'+String(x.getMonth()+1).padStart(2,'0'))}return a};
 function dash(){
   const g=st.lotesGanado||[],mq=st.maquinaria||[],fin=(st.finanzas||[]).filter(f=>(f.fecha||'').startsWith(hoy().slice(0,7)));
-  const bal=sumT(fin,'Ingreso')-sumT(fin,'Gasto'),lim=new Date(Date.now()+15*864e5).toISOString().slice(0,10),al=[];
+  const bal=sumT(fin,'Ingreso')-sumT(fin,'Gasto'),cab=g.reduce((x,l)=>x+(Number(l.cantidad)||0),0),ha=(st.cultivos||[]).reduce((x,l)=>x+(Number(l.area)||0),0),gG=fin.filter(f=>f.destino==='Ganadería'),gA=fin.filter(f=>f.destino==='Agricultura'),cCab=cab?money(sumT(gG,'Gasto')/cab):'-',cHa=ha?money(sumT(gA,'Gasto')/ha):'-',lim=new Date(Date.now()+15*864e5).toISOString().slice(0,10),al=[];
   (st.inventario||[]).filter(i=>Number(i.stock)<=Number(i.minimo)).forEach(i=>al.push(['red',`Stock bajo: ${i.nombre} (${i.stock} ${i.unidad}, mín. ${i.minimo})`]));
   mq.filter(m=>m.estado!=='Operativo').forEach(m=>al.push(['amber',`${m.nombre}: ${m.estado}`]));
   const last={};(st.mantenimientos||[]).forEach(m=>{if(!last[m.equipo]||m.fecha>last[m.equipo].fecha)last[m.equipo]=m});
   Object.values(last).filter(m=>m.proxFecha&&m.proxFecha<=lim).forEach(m=>al.push(['amber',`Service de ${m.equipo}: ${m.proxFecha}`]));
+  (st.potreros||[]).filter(p=>p.lote&&p.fechaIngreso&&dias(p.fechaIngreso,hoy())>=(Number(p.diasPastoreo)||0)).forEach(p=>al.push(['amber',`Mover el lote ${p.lote} del potrero ${p.nombre}`]));
   (st.cultivos||[]).filter(c=>c.fechaEst&&c.fechaEst<=lim).forEach(c=>al.push(['amber',`Cosecha de ${c.nombre}: ${c.fechaEst}`]));
   const card=(l,v,c='')=>`<div class="bg-white rounded-2xl border shadow-sm p-5"><p class="text-xs text-gray-500">${l}</p><p class="text-3xl font-black mt-1 ${c}">${v}</p></div>`;
-  return `<div class="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-6">${card('Cabezas de ganado',g.reduce((x,l)=>x+(Number(l.cantidad)||0),0))}${card('Parcelas',(st.cultivos||[]).length)}${card('Equipos operativos',mq.filter(m=>m.estado==='Operativo').length+' / '+mq.length)}${card('Balance del mes',money(bal),bal>=0?'text-green-700':'text-red-600')}</div>
+  return `<div class="grid grid-cols-2 lg:grid-cols-3 gap-4 mb-6">${card('Cabezas de ganado',cab)}${card('Parcelas',(st.cultivos||[]).length)}${card('Equipos operativos',mq.filter(m=>m.estado==='Operativo').length+' / '+mq.length)}${card('Balance del mes',money(bal),bal>=0?'text-green-700':'text-red-600')}${card('Gasto por cabeza (mes)',cCab)}${card('Gasto por hectárea (mes)',cHa)}</div>
   <div class="grid lg:grid-cols-3 gap-6"><div class="lg:col-span-2 bg-white rounded-2xl border shadow-sm p-5"><h3 class="font-bold mb-3">Ingresos y gastos, últimos 6 meses</h3><div class="h-64"><canvas id="ch"></canvas></div></div>
   <div class="bg-white rounded-2xl border shadow-sm p-5"><h3 class="font-bold mb-3">Alertas</h3><div class="space-y-2 text-sm">${al.map(([c,t])=>`<p class="p-2 rounded border-l-4 ${c==='red'?'bg-red-50 border-red-500 text-red-800':'bg-amber-50 border-amber-500 text-amber-800'}">${esc(t)}</p>`).join('')||'<p class="text-gray-400">Sin alertas.</p>'}</div></div></div>`}
 function drawChart(){
@@ -210,7 +233,7 @@ function openForm(c,id){
   $('mFields').innerHTML=s.f.map(([k,l,t,o={}])=>{
     const v=r[k]??(t==='date'&&!o.opt?hoy():''),rq=o.opt?'':'required';let i;
     if(Array.isArray(t)||t[0]==='@'){const ops=Array.isArray(t)?t:(st[t.slice(1)]||[]).map(x=>x.nombre);
-      i=`<select name="${k}" ${rq} class="${cls}">${ops.length?ops.map(x=>`<option ${x===v?'selected':''}>${esc(x)}</option>`).join(''):'<option value="">Primero registra el dato base</option>'}</select>`}
+      i=`<select name="${k}" ${rq} class="${cls}">${o.opt?'<option value="">—</option>':''}${ops.length?ops.map(x=>`<option ${x===v?'selected':''}>${esc(x)}</option>`).join(''):(o.opt?'':'<option value="">Primero registra el dato base</option>')}</select>`}
     else if(t==='textarea')i=`<textarea name="${k}" rows="2" maxlength="500" class="${cls}">${esc(v)}</textarea>`;
     else i=`<input name="${k}" type="${t}" value="${esc(v)}" ${rq} ${o.min!=null?`min="${o.min}"`:''} ${o.step?`step="${o.step}"`:t==='number'?'step="any"':''} ${t==='text'?'maxlength="200"':''} class="${cls}">`;
     return `<div><label class="block text-xs font-semibold text-gray-600 mb-1">${esc(l)}</label>${i}</div>`}).join('');
@@ -223,9 +246,9 @@ $('mForm').onsubmit=async e=>{
   S[c].f.forEach(([k,,t])=>{const v=String(fd.get(k)??'').trim();d[k]=t==='number'?Number(v):v});
   $('mSave').disabled=true;
   try{
-    if(id){if(!admin())throw{code:'solo-admin'};await updateDoc(dd(c,id),{...d,editadoPor:me.uid,editadoEn:serverTimestamp()})}
-    else await addDoc(cc(c),{...d,creadoPor:me.uid,creadoPorNombre:me.nombre,creadoEn:serverTimestamp()});
-    closeForm();toast('Guardado correctamente.');
+    if(id&&!admin())throw{code:'solo-admin'};
+    const r=await commit(id?updateDoc(dd(c,id),{...d,editadoPor:me.uid,editadoEn:serverTimestamp()}):addDoc(cc(c),{...d,creadoPor:me.uid,creadoPorNombre:me.nombre,creadoEn:serverTimestamp()}));
+    closeForm();toast(r==='pend'?'Guardado en el teléfono. Se enviará cuando haya señal.':'Guardado correctamente.');
   }catch(er){toast('No se pudo guardar ('+(er.code||er.message)+').',1)}
   $('mSave').disabled=false;
 };
@@ -238,9 +261,10 @@ document.addEventListener('click',async e=>{
   try{
     if(a==='pick')start(id);
     else if(a==='fin'&&admin()){await updateDoc(doc(db,'usuarios',id),{fincas:t.checked?arrayUnion(t.dataset.f):arrayRemove(t.dataset.f)});toast('Acceso actualizado.')}
+    else if(a==='csv')exportCsv(c);
     else if(a==='new')openForm(c);
     else if(a==='edit'&&admin())openForm(c,id);
-    else if(a==='del'&&admin()&&confirm('¿Eliminar este registro? No se puede deshacer.')){await deleteDoc(dd(c,id));toast('Registro eliminado.')}
+    else if(a==='del'&&admin()&&confirm('¿Eliminar este registro? No se puede deshacer.')){const r=await commit(deleteDoc(dd(c,id)));toast(r==='pend'?'Eliminación guardada; se enviará cuando haya señal.':'Registro eliminado.')}
     else if(a==='tog'&&admin()){const u=st.usuarios.find(x=>x.id===id);await updateDoc(doc(db,'usuarios',id),{activo:!u.activo});toast('Usuario actualizado.')}
     else if(a==='rst'&&admin()){const u=st.usuarios.find(x=>x.id===id);await sendPasswordResetEmail(auth,u.email);toast('Enlace de restablecimiento enviado a '+u.email)}
   }catch(er){toast('Acción rechazada ('+(er.code||er.message)+').',1)}
