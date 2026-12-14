@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#14532d"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="AgroManager"><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-180.png">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><meta name="theme-color" content="#14532d"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="AgroManager"><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-180.png">
 <title>AgroManager</title>
 <script src="https://cdn.tailwindcss.com/3.4.17"></script>
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1"></script>
@@ -52,6 +52,9 @@ html.dark .pill.sel{background:#16a34a;color:#fff}
 html.dark .bn{color:#94a3b8}html.dark .bn.sel{color:#4ade80}
 html.dark .ig{background:#12301f;color:#4ade80}html.dark .ib{background:#14274a;color:#93c5fd}html.dark .ia{background:#3a2a0c;color:#fcd34d}html.dark .ir{background:#3b1519;color:#fca5a5}
 html.dark .shadow-sm{box-shadow:none}
+#bnav{padding-bottom:env(safe-area-inset-bottom)}
+#modal .sa,#sheet .sa{padding-bottom:calc(1rem + env(safe-area-inset-bottom))}
+@media(max-width:767px){#fab{bottom:calc(5rem + env(safe-area-inset-bottom))}#view{padding-bottom:calc(8rem + env(safe-area-inset-bottom))}#net{bottom:calc(4rem + env(safe-area-inset-bottom))}#toast{bottom:calc(6rem + env(safe-area-inset-bottom))}}
 </style>
 </head>
 <body class="text-gray-800 min-h-screen">
@@ -112,7 +115,7 @@ html.dark .shadow-sm{box-shadow:none}
 <!-- HOJA INFERIOR (menú Más, fincas, registro rápido, ficha) -->
 <div id="sheet" class="fixed inset-0 z-50 hidden flex items-end md:items-center justify-center md:p-4">
   <div data-a="closeSheet" class="absolute inset-0 bg-black/50"></div>
-  <div class="relative bg-white w-full md:max-w-lg rounded-t-3xl md:rounded-2xl shadow-2xl max-h-[88vh] overflow-y-auto p-5 up">
+  <div class="relative bg-white w-full md:max-w-lg rounded-t-3xl md:rounded-2xl shadow-2xl max-h-[88vh] overflow-y-auto p-5 sa up">
     <div class="w-10 h-1.5 bg-gray-300 rounded-full mx-auto mb-4 md:hidden"></div>
     <div id="sheetBody"></div>
   </div>
@@ -126,7 +129,7 @@ html.dark .shadow-sm{box-shadow:none}
       <div id="mBar" class="h-1.5 rounded bg-gray-100 mt-3 overflow-hidden"><div id="mFill" class="h-full bg-green-600 transition-all" style="width:0"></div></div>
     </div>
     <div id="mFields" class="px-5 py-2 overflow-y-auto flex-1"></div>
-    <div class="flex justify-between gap-2 p-4 border-t">
+    <div class="flex justify-between gap-2 p-4 sa border-t">
       <button type="button" id="mCancel" class="px-5 py-3 bg-gray-100 rounded-xl text-sm font-semibold">Cancelar</button>
       <div class="flex gap-2"><button type="button" id="mNext" class="px-6 py-3 bg-green-700 text-white rounded-xl text-sm font-semibold">Siguiente</button><button id="mSave" class="px-6 py-3 bg-green-700 text-white rounded-xl text-sm font-semibold">Guardar</button></div>
     </div>
