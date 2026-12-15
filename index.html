@@ -60,6 +60,7 @@ html.dark .shadow-sm{box-shadow:none}
 .kpi .ico{width:38px;height:38px;font-size:16px;border-radius:12px}
 #map{height:62vh;min-height:320px;border-radius:16px;isolation:isolate;border:1px solid #e5e7eb}
 html.dark #map{border-color:#2f3b52}
+.maplbl{background:rgba(0,0,0,.6)!important;color:#fff!important;border:0!important;box-shadow:none!important;font-weight:700;font-size:11px;padding:1px 7px!important;border-radius:8px!important;white-space:nowrap}.maplbl:before{display:none!important}.maplbl-p{background:rgba(234,179,8,.9)!important;color:#1f2937!important}#map.nolbl .maplbl{display:none}
 .sec{font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#6b7280;margin:2px 2px 8px}
 html.dark .act{background:linear-gradient(135deg,#15803d,#166534);box-shadow:none}
 html.dark .sec{color:#94a3b8}
@@ -437,6 +438,7 @@ function drawFeatures(){
   if(!map)return;mapLayer.clearLayers();let bb=null;
   (st.mapa||[]).filter(m=>!mapTipo||m.tipo===mapTipo).forEach(m=>{let g;try{g=JSON.parse(m.geo)}catch(e){return}
     const e=estadoMapa(m),isP=m.tipo==='Predio',ly=L.geoJSON(g,{style:{color:e.color,weight:isP?3:2,fillColor:e.color,fillOpacity:isP?.05:.35,dashArray:isP?'6 4':null},interactive:!dr});
+    ly.bindTooltip(esc(m.nombre),{permanent:true,direction:'center',className:'maplbl'+(isP?' maplbl-p':'')});
     ly.bindPopup(`<b>${esc(m.nombre)}</b><br><span style="color:#6b7280">${esc(m.tipo)} · ${Number(m.area||0).toFixed(2)} ha</span><br>${e.info}`);
     ly.addTo(mapLayer);const b=ly.getBounds();bb=bb?bb.extend(b):b});
   if(mapFit&&bb){map.fitBounds(bb,{padding:[20,20]});mapFit=false}}
@@ -473,6 +475,7 @@ function mountMap(){
     sat.addTo(map);via.addTo(map);nom.addTo(map);
     L.control.layers({'Satélite':sat,'Mapa de calles':osm},{'Calles y caminos':via,'Nombres de lugares':nom},{collapsed:true}).addTo(map);
     mapLayer=L.layerGroup().addTo(map);
+    const lb=()=>mapEl.classList.toggle('nolbl',map.getZoom()<12);map.on('zoomend',lb);setTimeout(lb,0);
     map.on('click',ev=>{if(dr){dr.pts.push([ev.latlng.lng,ev.latlng.lat]);drawDr()}});mapFit=true}
   slot.appendChild(mapEl);map.invalidateSize();drawFeatures();drawDr()}
 function mapView(){
