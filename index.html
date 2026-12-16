@@ -277,7 +277,8 @@ const gdp=r=>{const p=(st.pesadas||[]).filter(x=>x.animal===r.animal&&x.fecha<r.
 const potEstado=r=>{if(r.lote&&r.fechaIngreso){const d=dias(r.fechaIngreso,hoy()),p=Number(r.diasPastoreo)||0;return d>=p?`<b class="text-red-600">Mover lote (${d}/${p} días)</b>`:`Ocupado ${d}/${p} días`}
   if(!r.lote&&r.fechaSalida){const d=dias(r.fechaSalida,hoy()),p=Number(r.diasDescanso)||0;return d>=p?'<b class="text-green-700">Listo para pastoreo</b>':`Descansando ${d}/${p} días`}
   return r.lote?'Ocupado':'Libre'};
-const X={pesadas:[['GDP (kg/día)',gdp]],potreros:[['Estado',potEstado]]};
+const ultP=r=>{const ps=(st.pesadas||[]).filter(p=>p.animal===r.nombre&&p.fecha).sort((a,b)=>a.fecha.localeCompare(b.fecha));return ps.length?ps[ps.length-1]:null};
+const X={pesadas:[['GDP (kg/día)',gdp]],potreros:[['Estado',potEstado]],animales:[['Último peso (kg)',r=>{const u=ultP(r);return u?`<b>${esc(Number(u.peso).toFixed(0))}</b> <span class="text-xs text-gray-400">${esc(u.fecha)}</span>`:'-'}],['GDP medio (kg/día)',r=>{const g=gdpA(r.nombre);return g==null?'-':`<b class="${g>=0?'text-green-700':'text-red-600'}">${g.toFixed(2)}</b>`}]]};
 const match=(c,r)=>{const f=F(c),k=CH[c];if(f.chip&&k&&r[k]!==f.chip)return false;const q=(f.q||'').trim().toLowerCase();if(!q)return true;
   return S[c].f.some(([k2])=>String(r[k2]??'').toLowerCase().includes(q))||String(r.creadoPorNombre||'').toLowerCase().includes(q)};
 const cnt=c=>{const n=sorted(c).filter(r=>match(c,r)).length,t=(st[c]||[]).length;return n===t?`${t} registro${t===1?'':'s'}`:`${n} de ${t} registros`};
