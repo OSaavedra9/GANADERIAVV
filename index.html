@@ -596,7 +596,7 @@ $('mForm').onsubmit=async e=>{
 // ---------- EXCEL: cargar datos desde CSV / Excel ----------
 const nrm=s=>String(s??'').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[^a-z0-9]/g,'');
 let impX=null,xC='';
-const xfile=document.createElement('input');xfile.type='file';xfile.id='xfile';xfile.accept='.csv,.txt,.xlsx,.xls';xfile.style.cssText='position:absolute;left:-9999px;width:1px;height:1px';document.body.appendChild(xfile);
+const xfile=document.createElement('input');xfile.type='file';xfile.id='xfile';xfile.style.cssText='position:absolute;left:-9999px;width:1px;height:1px';document.body.appendChild(xfile);
 function sheetExcel(c){
   const b='w-full text-left bg-white border rounded-2xl p-4 flex items-center gap-3 mb-2';
   openSheet(`<h3 class="text-lg font-bold mb-1">${esc(S[c].t)}</h3><p class="text-xs text-gray-500 mb-4">Carga muchos registros de una vez desde un archivo de Excel o CSV.</p>
@@ -620,7 +620,12 @@ function cargarXlsx(){return window.XLSX?Promise.resolve():new Promise((ok,no)=>
 async function leerTabla(file){
   if(file.size>5e6)throw new Error('El archivo pesa más de 5 MB.');
   if(/\.xlsx?$/i.test(file.name)){await cargarXlsx();const wb=XLSX.read(await file.arrayBuffer(),{type:'array'}),ws=wb.Sheets[wb.SheetNames[0]];return XLSX.utils.sheet_to_json(ws,{header:1,raw:false,dateNF:'yyyy-mm-dd',defval:''})}
-  return parseCsv(await file.text())}
+  const buf=await file.arrayBuffer(),u=new Uint8Array(buf);let t;
+  if(u[0]===0xFF&&u[1]===0xFE)t=new TextDecoder('utf-16le').decode(buf);else if(u[0]===0xFE&&u[1]===0xFF)t=new TextDecoder('utf-16be').decode(buf);
+  else{t=new TextDecoder('utf-8').decode(buf);if(t.includes('\ufffd'))t=new TextDecoder('windows-1252').decode(buf)}
+  if(/^\s*[\[{]/.test(t)||/^PK/.test(t))throw new Error('Ese archivo no parece una tabla de Excel o CSV.');
+  t=t.replace(/^\ufeff/,'').replace(/^sep=.\r?\n/i,'');
+  return parseCsv(t)}
 function fechaOk(v){v=String(v).trim();let m;
   if(m=v.match(/^(\d{4})[-\/](\d{1,2})[-\/](\d{1,2})/))return fx(+m[1],+m[2],+m[3]);
   if(m=v.match(/^(\d{1,2})[-\/.](\d{1,2})[-\/.](\d{2,4})/))return fx(m[3].length===2?2000+ +m[3]:+m[3],+m[2],+m[1]);
@@ -644,11 +649,12 @@ function validarFilas(c,tabla){
       else d[k]=v.slice(0,t==='textarea'?500:200)});
     pr.length?err.push('Fila '+(n+2)+': '+pr.join('; ')):ok.push(d)});
   return {ok,err}}
+function causas(err){const m=new Map();err.forEach(e=>{const f=e.match(/^Fila (\d+): (.*)$/);if(!f)return;f[2].split('; ').forEach(x=>{const k=m.get(x);k?k[0]++:m.set(x,[1,f[1]])})});return [...m].map(([k,v])=>[k,v[0],v[1]]).sort((a,b)=>b[1]-a[1])}
 function sheetImpX(c,ok,err){
   impX={c,rows:ok};const mx=ok.length>500;
   openSheet(`<h3 class="text-lg font-bold mb-1">Cargar en ${esc(S[c].t)}</h3>
   <div class="flex gap-2 mb-3"><span class="px-3 py-1.5 rounded-full text-sm font-semibold ig">${ok.length} lista${ok.length===1?'':'s'}</span>${err.length?`<span class="px-3 py-1.5 rounded-full text-sm font-semibold ir">${err.length} con error</span>`:''}</div>
-  ${err.length?`<div class="al al-amber mb-3 flex-wrap"><span class="w-full font-semibold">Estas filas no se cargarán:</span><ul class="text-xs list-disc pl-5 w-full space-y-1">${err.slice(0,8).map(e=>`<li>${esc(e)}</li>`).join('')}</ul>${err.length>8?`<span class="text-xs">…y ${err.length-8} más.</span>`:''}</div>`:''}
+  ${err.length?`<div class="al al-amber mb-3 flex-wrap"><span class="w-full font-semibold">Estas filas no se cargarán, por estos motivos:</span><ul class="text-xs list-disc pl-5 w-full space-y-1">${causas(err).slice(0,8).map(([m,n,f])=>`<li><b>${esc(m)}</b> — ${n} fila${n===1?'':'s'} (ej. fila ${f})</li>`).join('')}</ul></div>`:''}
   ${mx?'<div class="al al-amber mb-3"><span>Máximo 500 filas por carga. Divide el archivo.</span></div>':''}
   ${ok.length?'<p class="text-xs text-gray-500 mb-3">Si ya cargaste estos registros antes, se duplicarán. Revisa antes de confirmar.</p>':''}
   <button data-a="ximp" class="w-full bg-green-700 text-white font-semibold rounded-xl py-3 mb-2" ${ok.length&&!mx?'':'disabled style="opacity:.4"'}>Cargar ${ok.length} registro${ok.length===1?'':'s'}</button>
