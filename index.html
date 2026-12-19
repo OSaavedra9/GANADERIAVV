@@ -219,7 +219,7 @@ onAuthStateChanged(auth,async u=>{
   $('app').classList.add('hidden');$('app').classList.remove('md:flex');$('login').classList.remove('hidden');
   if(!u)return;
   try{
-    if(u.uid===ADMIN_UID) me={uid:u.uid,nombre:'Superadministrador',rol:'admin'};
+    if(u.uid===ADMIN_UID) me={uid:u.uid,nombre:'Omar',rol:'admin'};
     else{const K='perfil_'+u.uid;let p=null;
       try{const d=await getDoc(doc(db,'usuarios',u.uid));p=d.exists()?d.data():null;if(p)localStorage.setItem(K,JSON.stringify(p))}
       catch(e){if(navigator.onLine)throw e;try{p=JSON.parse(localStorage.getItem(K)||'null')}catch(_){}if(!p)throw e}
@@ -499,7 +499,7 @@ function sheetMore(){
   const it=Object.entries(NAV).filter(([k])=>MAS.includes(k)&&(k!=='usuarios'||admin()));
   openSheet(`<h3 class="text-lg font-bold mb-3">Más opciones</h3><div class="grid grid-cols-2 gap-3 mb-4">${it.map(([k,[l,i]])=>`<button data-tab="${k}" class="border rounded-2xl p-4 text-left"><i class="fa-solid fa-${i} text-green-700 text-xl"></i><p class="font-semibold mt-2 text-sm">${l}</p></button>`).join('')}</div>
   <div class="border-t pt-3 text-sm space-y-1"><button data-a="dark" class="w-full text-left py-2.5"><i class="fa-solid fa-${dark()?'sun':'moon'} w-6 text-gray-500"></i>${dark()?'Modo claro':'Modo oscuro'}</button><button data-a="pass" class="w-full text-left py-2.5"><i class="fa-solid fa-key w-6 text-gray-500"></i>Cambiar mi contraseña</button><button data-a="fincaSel" class="w-full text-left py-2.5"><i class="fa-solid fa-warehouse w-6 text-gray-500"></i>Cambiar de finca</button><button data-a="out2" class="w-full text-left py-2.5 text-red-600"><i class="fa-solid fa-right-from-bracket w-6"></i>Cerrar sesión</button></div>
-  <p class="text-xs text-gray-400 mt-3">${esc(me.nombre)} · ${admin()?'Superadministrador':'Operador (ver y registrar)'}</p><p class="text-xs text-gray-400 mt-1">Versión 19-dic-2026 · finanzas por actividad</p>`)}
+  <p class="text-xs text-gray-400 mt-3">${esc(me.nombre)} · ${admin()?'Superadministrador':'Operador (ver y registrar)'}</p><p class="text-xs text-gray-400 mt-1">Versión 19-dic-2026 · nombre Omar</p>`)}
 function sheetPass(){openSheet(`<h3 class="text-lg font-bold mb-3">Cambiar mi contraseña</h3><form id="pForm" class="space-y-3"><input name="a" type="password" required autocomplete="current-password" placeholder="Contraseña actual" class="w-full border-2 rounded-xl p-3 text-base"><input name="n" type="password" required minlength="8" autocomplete="new-password" placeholder="Contraseña nueva (mín. 8)" class="w-full border-2 rounded-xl p-3 text-base"><p id="pErr" class="text-sm text-red-600 min-h-[1.25rem]"></p><button class="w-full bg-green-700 text-white font-semibold rounded-xl py-3">Guardar contraseña</button></form>`)}
 function sheetFinca(){
   openSheet(`<h3 class="text-lg font-bold mb-3">Tus fincas</h3><div class="space-y-2">${fincasAll.map(f=>`<button data-a="pick2" data-id="${esc(f.id)}" class="w-full text-left border rounded-2xl p-4 flex items-center gap-3 ${f.id===fid?'border-green-600 bg-green-50':''}"><i class="fa-solid fa-warehouse text-green-700"></i><b class="flex-1">${esc(f.nombre)}</b>${f.id===fid?'<i class="fa-solid fa-circle-check text-green-600"></i>':''}</button>`).join('')||'<p class="text-sm text-gray-500">No hay fincas.</p>'}</div><button data-a="fincas" class="w-full mt-3 text-sm underline text-gray-500">Administrar fincas</button>`)}
